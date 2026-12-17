@@ -1,0 +1,6 @@
+{
+  "name": "HMA",
+  "description": "HMA — Quiet luxury menswear crafted in fine linen, breathable knits, and structured tailoring.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
