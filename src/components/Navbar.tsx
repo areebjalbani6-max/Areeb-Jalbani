@@ -1,63 +1,127 @@
-import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
-import { HMA_LOGO_PATH } from '../data/hmaData';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Menu, X } from 'lucide-react';
+import {
+  HMA_CONTACT_NUMBER,
+  HMA_LOGO_PATH,
+  type PolicyType,
+  type SummerCategory,
+  type WinterCategory,
+} from '../data/hmaData';
 
-const NAV_LINKS = [
-  { label: 'Overview', href: '#overview' },
-  { label: 'Collection', href: '#collection' },
-  { label: 'Craft', href: '#craft' },
-  { label: 'Contact', href: '#contact' },
+interface NavbarProps {
+  onSelectWinterCategory: (category: WinterCategory) => void;
+  onSelectSummerCategory: (category: SummerCategory) => void;
+  onOpenPolicy: (policy: PolicyType) => void;
+}
+
+const WINTER_SUBMENU: Array<{ label: Exclude<WinterCategory, 'All'> }> = [
+  { label: 'Jackets & Sweater' },
 ];
 
-export function Navbar() {
-  const [mobileOpen, setMobileOpen] = useState(false);
+const SUMMER_SUBMENU: Array<{ label: Exclude<SummerCategory, 'All'> }> = [
+  { label: 'Polos' },
+  { label: 'T-Shirts' },
+];
 
-  const handleLinkClick = () => {
+export function Navbar({
+  onSelectWinterCategory,
+  onSelectSummerCategory,
+  onOpenPolicy,
+}: NavbarProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [winterMenuOpen, setWinterMenuOpen] = useState(false);
+  const [summerMenuOpen, setSummerMenuOpen] = useState(false);
+  const [contactMenuOpen, setContactMenuOpen] = useState(false);
+  const [policyMenuOpen, setPolicyMenuOpen] = useState(false);
+
+  const winterRef = useRef<HTMLDivElement>(null);
+  const summerRef = useRef<HTMLDivElement>(null);
+  const contactRef = useRef<HTMLDivElement>(null);
+  const policyRef = useRef<HTMLDivElement>(null);
+
+  const closeAllDropdowns = () => {
+    setWinterMenuOpen(false);
+    setSummerMenuOpen(false);
+    setContactMenuOpen(false);
+    setPolicyMenuOpen(false);
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (winterRef.current && !winterRef.current.contains(target)) {
+        setWinterMenuOpen(false);
+      }
+      if (summerRef.current && !summerRef.current.contains(target)) {
+        setSummerMenuOpen(false);
+      }
+      if (contactRef.current && !contactRef.current.contains(target)) {
+        setContactMenuOpen(false);
+      }
+      if (policyRef.current && !policyRef.current.contains(target)) {
+        setPolicyMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeAllDropdowns();
+      }
+    };
+    window.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  const jumpToWinterCategory = (category: WinterCategory) => {
+    onSelectWinterCategory(category);
+    closeAllDropdowns();
     setMobileOpen(false);
+    const el = document.getElementById('winter');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const jumpToSummerCategory = (category: SummerCategory) => {
+    onSelectSummerCategory(category);
+    closeAllDropdowns();
+    setMobileOpen(false);
+    const el = document.getElementById('summer');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const jumpToContactSection = () => {
+    closeAllDropdowns();
+    setMobileOpen(false);
+    const el = document.getElementById('contact');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleOpenPolicy = (policy: PolicyType) => {
+    closeAllDropdowns();
+    setMobileOpen(false);
+    onOpenPolicy(policy);
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#0B0B0C]/92 backdrop-blur-md border-b border-[#222428]">
-      <div className="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Single brand lockup (crest + wordmark) */}
-        <a
-          href="#overview"
-          className="inline-flex items-center gap-3 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
-        >
-          <img
-            src={HMA_LOGO_PATH}
-            alt="HMA Monogram"
-            referrerPolicy="no-referrer"
-            className="w-9 h-9 rounded-md object-cover border border-[#34261E] shrink-0"
-          />
-          <span className="font-serif text-2xl font-semibold tracking-[0.18em] text-[#F3F1EC]">
-            HMA
-          </span>
-        </a>
-
-        {/* Zone 2: 4 concise single-line nav links */}
-        <nav
-          aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-8 text-sm font-medium text-[#A19E97]"
-        >
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] hover:underline underline-offset-4 decoration-[#C8B28E] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-
-        {/* Zone 3: 1 primary action */}
-        <div className="flex items-center gap-3 shrink-0">
+    <>
+      {/* Centered Brand Header Band (slightly offset below top, above nav options) */}
+      <div className="bg-[#0B0B0C] border-b border-[#1D1F24]">
+        <div className="max-w-[1200px] mx-auto px-6 pt-5 pb-4 flex items-center justify-between lg:justify-center">
           <a
-            href="#contact"
-            className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs font-semibold text-[#0B0B0C] bg-[#F3F1EC] hover:bg-[#E2DFD7] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 min-h-[40px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8B28E]"
+            href="#home"
+            className="inline-flex items-center gap-3.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
           >
-            Inquire
+            <img
+              src={HMA_LOGO_PATH}
+              alt="HMA Monogram"
+              referrerPolicy="no-referrer"
+              className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg object-contain bg-[#241206] border border-[#4A3628] shadow-md shrink-0"
+            />
+            <span className="font-serif text-3xl sm:text-4xl font-semibold tracking-[0.22em] text-[#F3F1EC]">
+              HMA
+            </span>
           </a>
 
           <button
@@ -65,37 +129,354 @@ export function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-[#26282D] bg-[#141518] text-[#F3F1EC] hover:bg-[#1C1D21] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8B28E]"
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-[#26282D] bg-[#141518] text-[#F3F1EC] hover:bg-[#1C1D21] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8B28E]"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile navigation drawer */}
-      {mobileOpen && (
-        <div className="md:hidden border-t border-[#222428] bg-[#0B0B0C] px-6 py-4">
-          <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={handleLinkClick}
-                className="py-3 text-base font-medium text-[#F3F1EC] border-b border-[#222428] last:border-b-0 hover:text-[#C8B28E] transition-colors duration-150"
-              >
-                {link.label}
-              </a>
-            ))}
+      {/* Navigation Options Row Below Centered Brand */}
+      <header className="sticky top-0 z-40 bg-[#0B0B0C]/95 backdrop-blur-md border-b border-[#222428]">
+        <div className="hidden lg:flex max-w-[1200px] mx-auto px-6 h-12 items-center justify-center">
+          <nav
+            aria-label="Primary navigation"
+            className="flex items-center gap-5 xl:gap-7 text-xs xl:text-sm font-medium text-[#A19E97]"
+          >
             <a
-              href="#contact"
-              onClick={handleLinkClick}
-              className="mt-3 inline-flex items-center justify-center px-4 py-3 text-sm font-semibold text-[#0B0B0C] bg-[#F3F1EC] hover:bg-[#E2DFD7] rounded-lg transition-colors duration-150"
+              href="#home"
+              className="whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] hover:underline underline-offset-4 decoration-[#C8B28E] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
             >
-              Inquire
+              Home
             </a>
+
+            {/* Winter dropdown: Jackets & Sweater */}
+            <div ref={winterRef} className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !winterMenuOpen;
+                  closeAllDropdowns();
+                  setWinterMenuOpen(next);
+                }}
+                aria-expanded={winterMenuOpen}
+                className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
+              >
+                <span>Winter</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                    winterMenuOpen ? 'rotate-180 text-[#C8B28E]' : ''
+                  }`}
+                />
+              </button>
+
+              {winterMenuOpen && (
+                <div className="absolute left-0 top-full mt-2 w-48 rounded-lg border border-[#26282D] bg-[#131416] p-1.5 shadow-xl">
+                  {WINTER_SUBMENU.map((sub) => (
+                    <button
+                      key={sub.label}
+                      type="button"
+                      onClick={() => jumpToWinterCategory(sub.label)}
+                      className="w-full text-left px-3 py-2 text-xs font-medium text-[#F3F1EC] hover:bg-[#1B1C20] rounded-md transition-colors"
+                    >
+                      {sub.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Summer dropdown: Polos, T-Shirts */}
+            <div ref={summerRef} className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !summerMenuOpen;
+                  closeAllDropdowns();
+                  setSummerMenuOpen(next);
+                }}
+                aria-expanded={summerMenuOpen}
+                className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
+              >
+                <span>Summer</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                    summerMenuOpen ? 'rotate-180 text-[#C8B28E]' : ''
+                  }`}
+                />
+              </button>
+
+              {summerMenuOpen && (
+                <div className="absolute left-0 top-full mt-2 w-44 rounded-lg border border-[#26282D] bg-[#131416] p-1.5 shadow-xl space-y-0.5">
+                  {SUMMER_SUBMENU.map((sub) => (
+                    <button
+                      key={sub.label}
+                      type="button"
+                      onClick={() => jumpToSummerCategory(sub.label)}
+                      className="w-full text-left px-3 py-2 text-xs font-medium text-[#F3F1EC] hover:bg-[#1B1C20] rounded-md transition-colors"
+                    >
+                      {sub.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <a
+              href="#jackets-sweater"
+              onClick={(e) => {
+                e.preventDefault();
+                jumpToWinterCategory('Jackets & Sweater');
+              }}
+              className="whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] hover:underline underline-offset-4 decoration-[#C8B28E] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
+            >
+              Jackets &amp; Sweater
+            </a>
+
+            <a
+              href="#polos"
+              onClick={(e) => {
+                e.preventDefault();
+                jumpToWinterCategory('Polos');
+              }}
+              className="whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] hover:underline underline-offset-4 decoration-[#C8B28E] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
+            >
+              Polos
+            </a>
+
+            <a
+              href="#t-shirts"
+              onClick={(e) => {
+                e.preventDefault();
+                jumpToSummerCategory('T-Shirts');
+              }}
+              className="whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] hover:underline underline-offset-4 decoration-[#C8B28E] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
+            >
+              T-Shirts
+            </a>
+
+            <a
+              href="#bottoms"
+              onClick={(e) => {
+                e.preventDefault();
+                jumpToWinterCategory('Bottoms');
+              }}
+              className="whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] hover:underline underline-offset-4 decoration-[#C8B28E] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
+            >
+              Bottoms
+            </a>
+
+            {/* Contact dropdown to the right of Bottoms */}
+            <div ref={contactRef} className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !contactMenuOpen;
+                  closeAllDropdowns();
+                  setContactMenuOpen(next);
+                }}
+                aria-expanded={contactMenuOpen}
+                className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
+              >
+                <span>Contact</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                    contactMenuOpen ? 'rotate-180 text-[#C8B28E]' : ''
+                  }`}
+                />
+              </button>
+
+              {contactMenuOpen && (
+                <div className="absolute right-0 top-full mt-2 w-56 rounded-lg border border-[#26282D] bg-[#131416] p-2 shadow-xl space-y-1">
+                  <a
+                    href={`tel:${HMA_CONTACT_NUMBER}`}
+                    className="flex items-center justify-between px-3 py-2 text-xs font-medium text-[#F3F1EC] hover:bg-[#1B1C20] rounded-md transition-colors"
+                  >
+                    <span className="text-[#A19E97]">Number</span>
+                    <span className="font-sans tabular-nums tracking-wide font-semibold text-[#C8B28E]">
+                      {HMA_CONTACT_NUMBER}
+                    </span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={jumpToContactSection}
+                    className="w-full text-left px-3 py-2 text-xs font-medium text-[#F3F1EC] hover:bg-[#1B1C20] rounded-md transition-colors"
+                  >
+                    Send Message
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Policy dropdown to the right of Contact */}
+            <div ref={policyRef} className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !policyMenuOpen;
+                  closeAllDropdowns();
+                  setPolicyMenuOpen(next);
+                }}
+                aria-expanded={policyMenuOpen}
+                className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
+              >
+                <span>Policy</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                    policyMenuOpen ? 'rotate-180 text-[#C8B28E]' : ''
+                  }`}
+                />
+              </button>
+
+              {policyMenuOpen && (
+                <div className="absolute right-0 top-full mt-2 w-52 rounded-lg border border-[#26282D] bg-[#131416] p-1.5 shadow-xl space-y-0.5">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenPolicy('shipping')}
+                    className="w-full text-left px-3 py-2 text-xs font-medium text-[#F3F1EC] hover:bg-[#1B1C20] rounded-md transition-colors"
+                  >
+                    Delivery Policy
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenPolicy('exchange')}
+                    className="w-full text-left px-3 py-2 text-xs font-medium text-[#F3F1EC] hover:bg-[#1B1C20] rounded-md transition-colors"
+                  >
+                    Exchange Policy
+                  </button>
+                </div>
+              )}
+            </div>
           </nav>
         </div>
-      )}
-    </header>
+
+        {/* Mobile navigation drawer */}
+        {mobileOpen && (
+          <div className="lg:hidden border-t border-[#222428] bg-[#0B0B0C] px-6 py-4 max-h-[80vh] overflow-y-auto">
+            <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+              <a
+                href="#home"
+                onClick={() => setMobileOpen(false)}
+                className="py-3 text-base font-medium text-[#F3F1EC] border-b border-[#222428] hover:text-[#C8B28E]"
+              >
+                Home
+              </a>
+
+              <div className="py-3 border-b border-[#222428]">
+                <button
+                  type="button"
+                  onClick={() => jumpToWinterCategory('All')}
+                  className="text-base font-medium text-[#F3F1EC] hover:text-[#C8B28E] mb-2 block"
+                >
+                  Winter
+                </button>
+                <div className="pl-4 flex flex-col gap-2 text-sm text-[#A19E97]">
+                  {WINTER_SUBMENU.map((sub) => (
+                    <button
+                      key={sub.label}
+                      type="button"
+                      onClick={() => jumpToWinterCategory(sub.label)}
+                      className="text-left py-1 hover:text-[#F3F1EC]"
+                    >
+                      {sub.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="py-3 border-b border-[#222428]">
+                <button
+                  type="button"
+                  onClick={() => jumpToSummerCategory('All')}
+                  className="text-base font-medium text-[#F3F1EC] hover:text-[#C8B28E] mb-2 block"
+                >
+                  Summer
+                </button>
+                <div className="pl-4 flex flex-col gap-2 text-sm text-[#A19E97]">
+                  {SUMMER_SUBMENU.map((sub) => (
+                    <button
+                      key={sub.label}
+                      type="button"
+                      onClick={() => jumpToSummerCategory(sub.label)}
+                      className="text-left py-1 hover:text-[#F3F1EC]"
+                    >
+                      {sub.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => jumpToWinterCategory('Jackets & Sweater')}
+                className="text-left py-3 text-base font-medium text-[#F3F1EC] border-b border-[#222428] hover:text-[#C8B28E]"
+              >
+                Jackets &amp; Sweater
+              </button>
+
+              <button
+                type="button"
+                onClick={() => jumpToWinterCategory('Polos')}
+                className="text-left py-3 text-base font-medium text-[#F3F1EC] border-b border-[#222428] hover:text-[#C8B28E]"
+              >
+                Polos
+              </button>
+
+              <button
+                type="button"
+                onClick={() => jumpToSummerCategory('T-Shirts')}
+                className="text-left py-3 text-base font-medium text-[#F3F1EC] border-b border-[#222428] hover:text-[#C8B28E]"
+              >
+                T-Shirts
+              </button>
+
+              <button
+                type="button"
+                onClick={() => jumpToWinterCategory('Bottoms')}
+                className="text-left py-3 text-base font-medium text-[#F3F1EC] border-b border-[#222428] hover:text-[#C8B28E]"
+              >
+                Bottoms
+              </button>
+
+              <div className="py-3 border-b border-[#222428]">
+                <button
+                  type="button"
+                  onClick={jumpToContactSection}
+                  className="text-base font-medium text-[#F3F1EC] hover:text-[#C8B28E] mb-1.5 block"
+                >
+                  Contact
+                </button>
+                <a
+                  href={`tel:${HMA_CONTACT_NUMBER}`}
+                  className="pl-4 text-sm font-sans tabular-nums tracking-wide font-semibold text-[#C8B28E] block py-1"
+                >
+                  {HMA_CONTACT_NUMBER}
+                </a>
+              </div>
+
+              <div className="py-3 border-b border-[#222428]">
+                <span className="text-base font-medium text-[#F3F1EC] mb-2 block">Policy</span>
+                <div className="pl-4 flex flex-col gap-2 text-sm text-[#A19E97]">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenPolicy('shipping')}
+                    className="text-left py-1 hover:text-[#F3F1EC]"
+                  >
+                    Delivery Policy
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenPolicy('exchange')}
+                    className="text-left py-1 hover:text-[#F3F1EC]"
+                  >
+                    Exchange Policy
+                  </button>
+                </div>
+              </div>
+            </nav>
+          </div>
+        )}
+      </header>
+    </>
   );
 }

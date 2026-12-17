@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { CheckCircle2 } from 'lucide-react';
+import { HMA_CONTACT_NUMBER } from '../data/hmaData';
 
 interface FormErrors {
   name?: string;
@@ -7,7 +8,7 @@ interface FormErrors {
   message?: string;
 }
 
-const INQUIRY_TOPICS = ['Sizing & Fit Advice', 'Order Support', 'Custom / Bulk Order', 'General Inquiry'];
+const INQUIRY_TOPICS = ['Sizing & Fit Advice', 'Order Support', '15-Day Exchange', 'General Inquiry'];
 
 export function ContactSection() {
   const [name, setName] = useState('');
@@ -59,13 +60,22 @@ export function ContactSection() {
               Client Concierge
             </p>
             <h2 className="font-serif text-3xl md:text-4xl font-semibold tracking-tight text-[#F3F1EC] mb-4">
-              Need fit guidance or bespoke sizing?
+              Need fit guidance or order support?
             </h2>
             <p className="text-base text-[#A19E97] leading-relaxed mb-8">
-              Reach our styling desk for garment measurements, fabric care notes, or custom order requests.
+              Reach our styling desk directly for garment measurements, Pakistan-wide delivery status, or 15-day exchange requests.
             </p>
 
             <div className="pt-6 border-t border-[#222428] space-y-3 text-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-[#A19E97]">Contact Number</span>
+                <a
+                  href={`tel:${HMA_CONTACT_NUMBER}`}
+                  className="font-sans tabular-nums tracking-wide font-semibold text-[#C8B28E] hover:text-[#F3F1EC] transition-colors"
+                >
+                  {HMA_CONTACT_NUMBER}
+                </a>
+              </div>
               <div className="flex items-center justify-between">
                 <span className="text-[#A19E97]">Concierge Email</span>
                 <a
@@ -76,9 +86,9 @@ export function ContactSection() {
                 </a>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#A19E97]">Dispatch Window</span>
-                <span className="font-mono tabular-nums font-medium text-[#F3F1EC]">
-                  24–48 Hours
+                <span className="text-[#A19E97]">Delivery Coverage</span>
+                <span className="font-medium text-[#F3F1EC]">
+                  Across Pakistan
                 </span>
               </div>
             </div>
