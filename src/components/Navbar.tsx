@@ -8,11 +8,32 @@ import {
   type WinterCategory,
 } from '../data/hmaData';
 
+import type { ShopDepartment } from './Hero';
+
 interface NavbarProps {
+  selectedDepartment: ShopDepartment;
+  onSelectDepartment: (dept: ShopDepartment) => void;
   onSelectWinterCategory: (category: WinterCategory) => void;
   onSelectSummerCategory: (category: SummerCategory) => void;
   onOpenPolicy: (policy: PolicyType) => void;
 }
+
+type DepartmentMenuAction = 'Jackets & Sweater' | 'Polos' | 'T-Shirts' | 'Bottoms' | 'Shoes';
+
+const MEN_SUBMENU: Array<{ label: string; action: DepartmentMenuAction }> = [
+  { label: 'Jackets & Sweater', action: 'Jackets & Sweater' },
+  { label: 'Polos', action: 'Polos' },
+  { label: 'T-Shirts', action: 'T-Shirts' },
+  { label: 'Bottoms', action: 'Bottoms' },
+  { label: 'Shoes', action: 'Shoes' },
+];
+
+const WOMEN_SUBMENU: Array<{ label: string; action: Exclude<DepartmentMenuAction, 'Shoes'> }> = [
+  { label: 'Jackets & Sweater', action: 'Jackets & Sweater' },
+  { label: 'Polos', action: 'Polos' },
+  { label: 'T-Shirts', action: 'T-Shirts' },
+  { label: 'Bottoms', action: 'Bottoms' },
+];
 
 const WINTER_SUBMENU: Array<{ label: Exclude<WinterCategory, 'All'> }> = [
   { label: 'Jackets & Sweater' },
@@ -24,22 +45,30 @@ const SUMMER_SUBMENU: Array<{ label: Exclude<SummerCategory, 'All'> }> = [
 ];
 
 export function Navbar({
+  selectedDepartment,
+  onSelectDepartment,
   onSelectWinterCategory,
   onSelectSummerCategory,
   onOpenPolicy,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [menMenuOpen, setMenMenuOpen] = useState(false);
+  const [womenMenuOpen, setWomenMenuOpen] = useState(false);
   const [winterMenuOpen, setWinterMenuOpen] = useState(false);
   const [summerMenuOpen, setSummerMenuOpen] = useState(false);
   const [contactMenuOpen, setContactMenuOpen] = useState(false);
   const [policyMenuOpen, setPolicyMenuOpen] = useState(false);
 
+  const menRef = useRef<HTMLDivElement>(null);
+  const womenRef = useRef<HTMLDivElement>(null);
   const winterRef = useRef<HTMLDivElement>(null);
   const summerRef = useRef<HTMLDivElement>(null);
   const contactRef = useRef<HTMLDivElement>(null);
   const policyRef = useRef<HTMLDivElement>(null);
 
   const closeAllDropdowns = () => {
+    setMenMenuOpen(false);
+    setWomenMenuOpen(false);
     setWinterMenuOpen(false);
     setSummerMenuOpen(false);
     setContactMenuOpen(false);
@@ -49,6 +78,12 @@ export function Navbar({
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as Node;
+      if (menRef.current && !menRef.current.contains(target)) {
+        setMenMenuOpen(false);
+      }
+      if (womenRef.current && !womenRef.current.contains(target)) {
+        setWomenMenuOpen(false);
+      }
       if (winterRef.current && !winterRef.current.contains(target)) {
         setWinterMenuOpen(false);
       }
@@ -89,6 +124,36 @@ export function Navbar({
     setMobileOpen(false);
     const el = document.getElementById('summer');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const jumpToShoesSection = () => {
+    closeAllDropdowns();
+    setMobileOpen(false);
+    const el = document.getElementById('shoes');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleSelectDepartmentItem = (
+    dept: ShopDepartment,
+    action: DepartmentMenuAction,
+  ) => {
+    onSelectDepartment(dept);
+    if (action === 'Jackets & Sweater') {
+      jumpToWinterCategory('Jackets & Sweater');
+    } else if (action === 'Polos') {
+      onSelectWinterCategory('Polos');
+      onSelectSummerCategory('Polos');
+      closeAllDropdowns();
+      setMobileOpen(false);
+      const el = document.getElementById('winter');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    } else if (action === 'T-Shirts') {
+      jumpToSummerCategory('T-Shirts');
+    } else if (action === 'Bottoms') {
+      jumpToWinterCategory('Bottoms');
+    } else if (action === 'Shoes') {
+      jumpToShoesSection();
+    }
   };
 
   const jumpToContactSection = () => {
@@ -141,7 +206,7 @@ export function Navbar({
         <div className="hidden lg:flex max-w-[1200px] mx-auto px-6 h-12 items-center justify-center">
           <nav
             aria-label="Primary navigation"
-            className="flex items-center gap-5 xl:gap-7 text-xs xl:text-sm font-medium text-[#A19E97]"
+            className="flex items-center gap-4 xl:gap-6 text-xs xl:text-sm font-medium text-[#A19E97]"
           >
             <a
               href="#home"
@@ -149,6 +214,82 @@ export function Navbar({
             >
               Home
             </a>
+
+            {/* MEN dropdown: Jackets & Sweater, Polos, T-Shirts, Bottoms, Shoes */}
+            <div ref={menRef} className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !menMenuOpen;
+                  closeAllDropdowns();
+                  setMenMenuOpen(next);
+                }}
+                aria-expanded={menMenuOpen}
+                className={`inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm ${
+                  selectedDepartment === 'MEN' ? 'text-[#F3F1EC]' : ''
+                }`}
+              >
+                <span>MEN</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                    menMenuOpen ? 'rotate-180 text-[#C8B28E]' : ''
+                  }`}
+                />
+              </button>
+
+              {menMenuOpen && (
+                <div className="absolute left-0 top-full mt-2 w-48 rounded-lg border border-[#26282D] bg-[#131416] p-1.5 shadow-xl space-y-0.5">
+                  {MEN_SUBMENU.map((sub) => (
+                    <button
+                      key={sub.action}
+                      type="button"
+                      onClick={() => handleSelectDepartmentItem('MEN', sub.action)}
+                      className="w-full text-left px-3 py-2 text-xs font-medium text-[#F3F1EC] hover:bg-[#1B1C20] rounded-md transition-colors"
+                    >
+                      {sub.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* WOMEN dropdown: Jackets & Sweater, Polos, T-Shirts, Bottoms (no Shoes) */}
+            <div ref={womenRef} className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !womenMenuOpen;
+                  closeAllDropdowns();
+                  setWomenMenuOpen(next);
+                }}
+                aria-expanded={womenMenuOpen}
+                className={`inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm ${
+                  selectedDepartment === 'WOMEN' ? 'text-[#F3F1EC]' : ''
+                }`}
+              >
+                <span>WOMEN</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                    womenMenuOpen ? 'rotate-180 text-[#C8B28E]' : ''
+                  }`}
+                />
+              </button>
+
+              {womenMenuOpen && (
+                <div className="absolute left-0 top-full mt-2 w-48 rounded-lg border border-[#26282D] bg-[#131416] p-1.5 shadow-xl space-y-0.5">
+                  {WOMEN_SUBMENU.map((sub) => (
+                    <button
+                      key={sub.action}
+                      type="button"
+                      onClick={() => handleSelectDepartmentItem('WOMEN', sub.action)}
+                      className="w-full text-left px-3 py-2 text-xs font-medium text-[#F3F1EC] hover:bg-[#1B1C20] rounded-md transition-colors"
+                    >
+                      {sub.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
             {/* Winter dropdown: Jackets & Sweater */}
             <div ref={winterRef} className="relative">
@@ -361,6 +502,56 @@ export function Navbar({
               >
                 Home
               </a>
+
+              <div className="py-3 border-b border-[#222428]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectDepartment('MEN');
+                    jumpToWinterCategory('All');
+                  }}
+                  className="text-base font-medium text-[#F3F1EC] hover:text-[#C8B28E] mb-2 block"
+                >
+                  MEN
+                </button>
+                <div className="pl-4 flex flex-col gap-2 text-sm text-[#A19E97]">
+                  {MEN_SUBMENU.map((sub) => (
+                    <button
+                      key={sub.action}
+                      type="button"
+                      onClick={() => handleSelectDepartmentItem('MEN', sub.action)}
+                      className="text-left py-1 hover:text-[#F3F1EC]"
+                    >
+                      {sub.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="py-3 border-b border-[#222428]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectDepartment('WOMEN');
+                    jumpToWinterCategory('All');
+                  }}
+                  className="text-base font-medium text-[#F3F1EC] hover:text-[#C8B28E] mb-2 block"
+                >
+                  WOMEN
+                </button>
+                <div className="pl-4 flex flex-col gap-2 text-sm text-[#A19E97]">
+                  {WOMEN_SUBMENU.map((sub) => (
+                    <button
+                      key={sub.action}
+                      type="button"
+                      onClick={() => handleSelectDepartmentItem('WOMEN', sub.action)}
+                      className="text-left py-1 hover:text-[#F3F1EC]"
+                    >
+                      {sub.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               <div className="py-3 border-b border-[#222428]">
                 <button

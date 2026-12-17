@@ -3,6 +3,7 @@ import { Navbar } from './components/Navbar';
 import { Hero, type ShopDepartment } from './components/Hero';
 import { WinterSection } from './components/WinterSection';
 import { SummerSection } from './components/SummerSection';
+import { ShoesSection } from './components/ShoesSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { PolicyModal } from './components/PolicyModal';
@@ -17,6 +18,8 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-[#0B0B0C] text-[#F3F1EC]">
       <Navbar
+        selectedDepartment={selectedDepartment}
+        onSelectDepartment={setSelectedDepartment}
         onSelectWinterCategory={setWinterCategory}
         onSelectSummerCategory={setSummerCategory}
         onOpenPolicy={setActivePolicy}
@@ -36,6 +39,7 @@ export default function App() {
           selectedDepartment={selectedDepartment}
           onSelectCategory={setSummerCategory}
         />
+        <ShoesSection selectedDepartment={selectedDepartment} />
         <ContactSection />
       </main>
       <Footer

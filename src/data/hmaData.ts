@@ -108,6 +108,16 @@ export const SUMMER_CATEGORIES: Array<CategorySlot & { id: Exclude<SummerCategor
   },
 ];
 
+export const SHOES_CATEGORY: CategorySlot = {
+  id: 'Shoes',
+  anchorId: 'shoes',
+  index: '01.',
+  title: 'Shoes',
+  subtitle: 'Loafers, Boots & Everyday Leather',
+  description:
+    'Clean-profile leather loafers, suede desert boots, and minimalist everyday footwear—ready for your product photography.',
+};
+
 export const POLICIES: Record<PolicyType, PolicyDetails> = {
   shipping: {
     id: 'shipping',

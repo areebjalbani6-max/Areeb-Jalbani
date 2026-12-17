@@ -109,6 +109,9 @@ export function Footer({
           >
             Bottoms
           </button>
+          <a href="#shoes" className="hover:text-[#F3F1EC] transition-colors">
+            Shoes
+          </a>
           <a href="#contact" className="hover:text-[#F3F1EC] transition-colors">
             Contact
           </a>
