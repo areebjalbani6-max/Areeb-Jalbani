@@ -8,6 +8,7 @@ import {
   type WinterCategory,
 } from '../data/hmaData';
 
+import type { CollectionCategoryFilter, CollectionRoute } from './CollectionPage';
 import type { ShopDepartment } from './Hero';
 
 interface NavbarProps {
@@ -15,8 +16,8 @@ interface NavbarProps {
   cartCount: number;
   isOwnerLoggedIn: boolean;
   onSelectDepartment: (dept: ShopDepartment) => void;
-  onSelectWinterCategory: (category: WinterCategory) => void;
-  onSelectSummerCategory: (category: SummerCategory) => void;
+  onOpenCollection: (route: CollectionRoute) => void;
+  onOpenContact: () => void;
   onOpenPolicy: (policy: PolicyType) => void;
   onOpenSearch: () => void;
   onOpenCart: () => void;
@@ -55,8 +56,8 @@ export function Navbar({
   cartCount,
   isOwnerLoggedIn,
   onSelectDepartment,
-  onSelectWinterCategory,
-  onSelectSummerCategory,
+  onOpenCollection,
+  onOpenContact,
   onOpenPolicy,
   onOpenSearch,
   onOpenCart,
@@ -122,28 +123,45 @@ export function Navbar({
     };
   }, []);
 
-  const scrollToSection = (id: string) => {
-    onNavigateHome();
+  const navigateToHome = () => {
     closeAllDropdowns();
     setMobileOpen(false);
-    window.setTimeout(() => {
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }, 40);
+    onNavigateHome();
+  };
+
+  const navigateToCollection = (route: CollectionRoute) => {
+    closeAllDropdowns();
+    setMobileOpen(false);
+    onOpenCollection(route);
   };
 
   const jumpToWinterCategory = (category: WinterCategory) => {
-    onSelectWinterCategory(category);
-    scrollToSection('winter');
+    navigateToCollection({
+      season: 'Winter',
+      category: category as CollectionCategoryFilter,
+      title: category === 'All' ? 'Winter Collection' : category,
+      subtitle: 'Fall / Winter Apparel',
+    });
   };
 
   const jumpToSummerCategory = (category: SummerCategory) => {
-    onSelectSummerCategory(category);
-    scrollToSection('summer');
+    navigateToCollection({
+      season: 'Summer',
+      category: category as CollectionCategoryFilter,
+      title: category === 'All' ? 'Summer Collection' : category,
+      subtitle: 'Warm-Weather Edit',
+    });
   };
 
-  const jumpToShoesSection = () => {
-    scrollToSection('shoes');
+  const jumpToStandaloneCategory = (
+    category: 'Jackets & Sweater' | 'Polos' | 'T-Shirts' | 'Bottoms',
+    subtitle: string,
+  ) => {
+    navigateToCollection({
+      category,
+      title: category,
+      subtitle,
+    });
   };
 
   const handleSelectDepartmentItem = (
@@ -151,23 +169,19 @@ export function Navbar({
     action: DepartmentMenuAction,
   ) => {
     onSelectDepartment(dept);
-    if (action === 'Jackets & Sweater') {
-      jumpToWinterCategory('Jackets & Sweater');
-    } else if (action === 'Polos') {
-      onSelectWinterCategory('Polos');
-      onSelectSummerCategory('Polos');
-      scrollToSection('winter');
-    } else if (action === 'T-Shirts') {
-      jumpToSummerCategory('T-Shirts');
-    } else if (action === 'Bottoms') {
-      jumpToWinterCategory('Bottoms');
-    } else if (action === 'Shoes') {
-      jumpToShoesSection();
-    }
+    navigateToCollection({
+      department: dept,
+      season: action === 'Shoes' ? 'Footwear' : 'All',
+      category: action,
+      title: `${dept} — ${action}`,
+      subtitle: `${dept} Collection`,
+    });
   };
 
   const jumpToContactSection = () => {
-    scrollToSection('contact');
+    closeAllDropdowns();
+    setMobileOpen(false);
+    onOpenContact();
   };
 
   const handleOpenPolicy = (policy: PolicyType) => {
@@ -206,7 +220,7 @@ export function Navbar({
             href="#home"
             onClick={(e) => {
               e.preventDefault();
-              scrollToSection('home');
+              navigateToHome();
             }}
             className="justify-self-center inline-flex items-center gap-3.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-sm"
           >
@@ -279,7 +293,7 @@ export function Navbar({
               href="#home"
               onClick={(e) => {
                 e.preventDefault();
-                scrollToSection('home');
+                navigateToHome();
               }}
               className="whitespace-nowrap shrink-0 py-1 hover:text-[#111111] hover:underline underline-offset-4 decoration-[#111111] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-sm"
             >
@@ -438,7 +452,7 @@ export function Navbar({
               href="#jackets-sweater"
               onClick={(e) => {
                 e.preventDefault();
-                jumpToWinterCategory('Jackets & Sweater');
+                jumpToStandaloneCategory('Jackets & Sweater', 'Outerwear & Heavy Knits');
               }}
               className="whitespace-nowrap shrink-0 py-1 hover:text-[#111111] hover:underline underline-offset-4 decoration-[#111111] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-sm"
             >
@@ -449,7 +463,7 @@ export function Navbar({
               href="#polos"
               onClick={(e) => {
                 e.preventDefault();
-                jumpToWinterCategory('Polos');
+                jumpToStandaloneCategory('Polos', 'Knit & Collar Essentials');
               }}
               className="whitespace-nowrap shrink-0 py-1 hover:text-[#111111] hover:underline underline-offset-4 decoration-[#111111] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-sm"
             >
@@ -460,7 +474,7 @@ export function Navbar({
               href="#t-shirts"
               onClick={(e) => {
                 e.preventDefault();
-                jumpToSummerCategory('T-Shirts');
+                jumpToStandaloneCategory('T-Shirts', 'Heavyweight & Supima Tees');
               }}
               className="whitespace-nowrap shrink-0 py-1 hover:text-[#111111] hover:underline underline-offset-4 decoration-[#111111] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-sm"
             >
@@ -471,7 +485,7 @@ export function Navbar({
               href="#bottoms"
               onClick={(e) => {
                 e.preventDefault();
-                jumpToWinterCategory('Bottoms');
+                jumpToStandaloneCategory('Bottoms', 'Pleated Trousers & Chinos');
               }}
               className="whitespace-nowrap shrink-0 py-1 hover:text-[#111111] hover:underline underline-offset-4 decoration-[#111111] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-sm"
             >
@@ -570,7 +584,7 @@ export function Navbar({
                 href="#home"
                 onClick={(e) => {
                   e.preventDefault();
-                  scrollToSection('home');
+                  navigateToHome();
                 }}
                 className="py-3 text-base font-medium text-[#111111] border-b border-[#EEEEEE]"
               >
@@ -582,7 +596,13 @@ export function Navbar({
                   type="button"
                   onClick={() => {
                     onSelectDepartment('MEN');
-                    jumpToWinterCategory('All');
+                    navigateToCollection({
+                      department: 'MEN',
+                      season: 'Winter',
+                      category: 'All',
+                      title: 'MEN — Fall / Winter',
+                      subtitle: 'MEN Seasonal Edit',
+                    });
                   }}
                   className="text-base font-medium text-[#111111] mb-2 block"
                 >
@@ -607,7 +627,13 @@ export function Navbar({
                   type="button"
                   onClick={() => {
                     onSelectDepartment('WOMEN');
-                    jumpToWinterCategory('All');
+                    navigateToCollection({
+                      department: 'WOMEN',
+                      season: 'Winter',
+                      category: 'All',
+                      title: 'WOMEN — Winter / Fall',
+                      subtitle: 'WOMEN Seasonal Edit',
+                    });
                   }}
                   className="text-base font-medium text-[#111111] mb-2 block"
                 >
@@ -673,7 +699,9 @@ export function Navbar({
 
               <button
                 type="button"
-                onClick={() => jumpToWinterCategory('Jackets & Sweater')}
+                onClick={() =>
+                  jumpToStandaloneCategory('Jackets & Sweater', 'Outerwear & Heavy Knits')
+                }
                 className="text-left py-3 text-base font-medium text-[#111111] border-b border-[#EEEEEE]"
               >
                 Jackets &amp; Sweater
@@ -681,7 +709,7 @@ export function Navbar({
 
               <button
                 type="button"
-                onClick={() => jumpToWinterCategory('Polos')}
+                onClick={() => jumpToStandaloneCategory('Polos', 'Knit & Collar Essentials')}
                 className="text-left py-3 text-base font-medium text-[#111111] border-b border-[#EEEEEE]"
               >
                 Polos
@@ -689,7 +717,7 @@ export function Navbar({
 
               <button
                 type="button"
-                onClick={() => jumpToSummerCategory('T-Shirts')}
+                onClick={() => jumpToStandaloneCategory('T-Shirts', 'Heavyweight & Supima Tees')}
                 className="text-left py-3 text-base font-medium text-[#111111] border-b border-[#EEEEEE]"
               >
                 T-Shirts
@@ -697,7 +725,7 @@ export function Navbar({
 
               <button
                 type="button"
-                onClick={() => jumpToWinterCategory('Bottoms')}
+                onClick={() => jumpToStandaloneCategory('Bottoms', 'Pleated Trousers & Chinos')}
                 className="text-left py-3 text-base font-medium text-[#111111] border-b border-[#EEEEEE]"
               >
                 Bottoms

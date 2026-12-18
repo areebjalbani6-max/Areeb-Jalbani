@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero, type ShopDepartment } from './components/Hero';
-import { WinterSection } from './components/WinterSection';
-import { SummerSection } from './components/SummerSection';
-import { ShoesSection } from './components/ShoesSection';
+import {
+  CollectionPage,
+  type CollectionCategoryFilter,
+  type CollectionRoute,
+} from './components/CollectionPage';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { PolicyModal } from './components/PolicyModal';
@@ -12,7 +14,7 @@ import { CheckoutPage, type CheckoutLineItem } from './components/CheckoutPage';
 import { OwnerLoginModal } from './components/OwnerLoginModal';
 import { SearchModal } from './components/SearchModal';
 import { CartDrawer, type CartLineItem } from './components/CartDrawer';
-import type { PolicyType, ProductItem, SummerCategory, WinterCategory } from './data/hmaData';
+import type { PolicyType, ProductItem } from './data/hmaData';
 import {
   getStatsForProduct,
   loadAllProductStats,
@@ -27,8 +29,8 @@ interface CheckoutState {
 
 export default function App() {
   const [selectedDepartment, setSelectedDepartment] = useState<ShopDepartment>('MEN');
-  const [winterCategory, setWinterCategory] = useState<WinterCategory>('All');
-  const [summerCategory, setSummerCategory] = useState<SummerCategory>('All');
+  const [collectionRoute, setCollectionRoute] = useState<CollectionRoute | null>(null);
+  const [contactOpen, setContactOpen] = useState(false);
   const [activePolicy, setActivePolicy] = useState<PolicyType | null>(null);
   const [activeProduct, setActiveProduct] = useState<ProductItem | null>(null);
   const [checkoutState, setCheckoutState] = useState<CheckoutState | null>(null);
@@ -40,6 +42,31 @@ export default function App() {
   const [productStats, setProductStats] = useState<Record<string, ProductStats>>(() =>
     loadAllProductStats(),
   );
+
+  const handleNavigateHome = () => {
+    setCheckoutState(null);
+    setActiveProduct(null);
+    setCollectionRoute(null);
+    setContactOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenCollection = (route: CollectionRoute) => {
+    if (route.department) {
+      setSelectedDepartment(route.department);
+    }
+    setCheckoutState(null);
+    setActiveProduct(null);
+    setContactOpen(false);
+    setCollectionRoute(route);
+  };
+
+  const handleOpenContact = () => {
+    setCheckoutState(null);
+    setActiveProduct(null);
+    setCollectionRoute(null);
+    setContactOpen(true);
+  };
 
   const handleViewProduct = (product: ProductItem) => {
     setProductStats((prev) => {
@@ -55,6 +82,7 @@ export default function App() {
       return updated;
     });
     setCheckoutState(null);
+    setContactOpen(false);
     setActiveProduct(product);
   };
 
@@ -165,10 +193,7 @@ export default function App() {
           onOpenCart={() => setCartOpen(true)}
           onOpenPolicy={setActivePolicy}
           onCompleteOrder={handleCompleteCheckoutOrder}
-          onContinueShopping={() => {
-            setCheckoutState(null);
-            setActiveProduct(null);
-          }}
+          onContinueShopping={handleNavigateHome}
         />
       ) : (
         <>
@@ -177,16 +202,13 @@ export default function App() {
             cartCount={totalCartCount}
             isOwnerLoggedIn={isOwnerLoggedIn}
             onSelectDepartment={setSelectedDepartment}
-            onSelectWinterCategory={setWinterCategory}
-            onSelectSummerCategory={setSummerCategory}
+            onOpenCollection={handleOpenCollection}
+            onOpenContact={handleOpenContact}
             onOpenPolicy={setActivePolicy}
             onOpenSearch={() => setSearchOpen(true)}
             onOpenCart={() => setCartOpen(true)}
             onOpenOwnerLogin={() => setOwnerModalOpen(true)}
-            onNavigateHome={() => {
-              setCheckoutState(null);
-              setActiveProduct(null);
-            }}
+            onNavigateHome={handleNavigateHome}
           />
 
           <main className="flex-1">
@@ -199,68 +221,44 @@ export default function App() {
                 onBack={() => setActiveProduct(null)}
                 onSelectProduct={handleViewProduct}
                 onExploreCategory={(season, category) => {
-                  setActiveProduct(null);
-                  if (season === 'Winter') {
-                    setWinterCategory(category as WinterCategory);
-                    setTimeout(() => {
-                      document.getElementById('winter')?.scrollIntoView({ behavior: 'smooth' });
-                    }, 50);
-                  } else if (season === 'Summer') {
-                    setSummerCategory(category as SummerCategory);
-                    setTimeout(() => {
-                      document.getElementById('summer')?.scrollIntoView({ behavior: 'smooth' });
-                    }, 50);
-                  }
+                  const categoryFilter = category as CollectionCategoryFilter;
+                  handleOpenCollection({
+                    season,
+                    category: categoryFilter,
+                    title: categoryFilter === 'All' ? `${season} Collection` : categoryFilter,
+                    subtitle: `${season} Apparel`,
+                  });
                 }}
                 onAddToCart={handleAddToCart}
                 onBuyNow={handleBuyNowCheckout}
                 onRateProduct={handleRateProduct}
               />
+            ) : collectionRoute ? (
+              <CollectionPage
+                route={collectionRoute}
+                isOwnerLoggedIn={isOwnerLoggedIn}
+                productStats={productStats}
+                onBackHome={handleNavigateHome}
+                onViewProduct={handleViewProduct}
+              />
+            ) : contactOpen ? (
+              <ContactSection onBackHome={handleNavigateHome} />
             ) : (
-              <>
-                <Hero
-                  selectedDepartment={selectedDepartment}
-                  isOwnerLoggedIn={isOwnerLoggedIn}
-                  productStats={productStats}
-                  onSelectDepartment={setSelectedDepartment}
-                  onViewProduct={handleViewProduct}
-                  onViewAllDepartment={(dept) => {
-                    setSelectedDepartment(dept);
-                    setWinterCategory('All');
-                    window.setTimeout(() => {
-                      document.getElementById('winter')?.scrollIntoView({ behavior: 'smooth' });
-                    }, 40);
-                  }}
-                />
-                <WinterSection
-                  activeCategory={winterCategory}
-                  selectedDepartment={selectedDepartment}
-                  isOwnerLoggedIn={isOwnerLoggedIn}
-                  onSelectCategory={setWinterCategory}
-                  productStats={productStats}
-                  onViewProduct={handleViewProduct}
-                />
-                <SummerSection
-                  activeCategory={summerCategory}
-                  selectedDepartment={selectedDepartment}
-                  onSelectCategory={setSummerCategory}
-                />
-                <ShoesSection selectedDepartment={selectedDepartment} />
-                <ContactSection />
-              </>
+              <Hero
+                selectedDepartment={selectedDepartment}
+                isOwnerLoggedIn={isOwnerLoggedIn}
+                productStats={productStats}
+                onViewProduct={handleViewProduct}
+                onOpenCollection={handleOpenCollection}
+              />
             )}
           </main>
 
           <Footer
             isOwnerLoggedIn={isOwnerLoggedIn}
-            onSelectWinterCategory={(cat) => {
-              setActiveProduct(null);
-              setWinterCategory(cat);
-            }}
-            onSelectSummerCategory={(cat) => {
-              setActiveProduct(null);
-              setSummerCategory(cat);
-            }}
+            onNavigateHome={handleNavigateHome}
+            onOpenCollection={handleOpenCollection}
+            onOpenContact={handleOpenContact}
             onOpenPolicy={setActivePolicy}
             onOpenOwnerLogin={() => setOwnerModalOpen(true)}
           />
@@ -277,16 +275,7 @@ export default function App() {
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
         onSelectProduct={handleViewProduct}
-        onSelectWinterCategory={(cat) => {
-          setCheckoutState(null);
-          setActiveProduct(null);
-          setWinterCategory(cat);
-        }}
-        onSelectSummerCategory={(cat) => {
-          setCheckoutState(null);
-          setActiveProduct(null);
-          setSummerCategory(cat);
-        }}
+        onOpenCollection={handleOpenCollection}
       />
 
       <CartDrawer

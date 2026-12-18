@@ -10,34 +10,35 @@ import {
 } from '../data/hmaData';
 import { getAverageRating, getStatsForProduct, type ProductStats } from '../utils/productStats';
 
+import type { CollectionCategoryFilter, CollectionRoute } from './CollectionPage';
+
 export type ShopDepartment = 'MEN' | 'WOMEN';
 
 interface HeroProps {
   selectedDepartment: ShopDepartment;
   isOwnerLoggedIn: boolean;
   productStats: Record<string, ProductStats>;
-  onSelectDepartment: (dept: ShopDepartment) => void;
   onViewProduct: (product: ProductItem) => void;
-  onViewAllDepartment: (dept: ShopDepartment) => void;
+  onOpenCollection: (route: CollectionRoute) => void;
 }
 
 export function Hero({
   selectedDepartment,
   isOwnerLoggedIn,
   productStats,
-  onSelectDepartment,
   onViewProduct,
-  onViewAllDepartment,
+  onOpenCollection,
 }: HeroProps) {
   const currentYear = new Date().getFullYear();
 
-  const handleBannerDepartmentClick = (dept: ShopDepartment) => {
-    onSelectDepartment(dept);
-    const targetId = dept === 'MEN' ? 'men-fall-winter' : 'women-winter-fall';
-    const el = document.getElementById(targetId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+  const openDepartmentCollection = (dept: ShopDepartment) => {
+    onOpenCollection({
+      department: dept,
+      season: 'Winter',
+      category: 'All',
+      title: dept === 'MEN' ? 'MEN — Fall / Winter' : 'WOMEN — Winter / Fall',
+      subtitle: `${dept} · ${currentYear} Seasonal Edit`,
+    });
   };
 
   return (
@@ -64,7 +65,7 @@ export function Hero({
           <div className="flex items-center justify-center gap-3 sm:gap-4">
             <button
               type="button"
-              onClick={() => handleBannerDepartmentClick('MEN')}
+              onClick={() => openDepartmentCollection('MEN')}
               aria-pressed={selectedDepartment === 'MEN'}
               className={`rounded-none border px-8 py-2.5 text-[11px] font-medium tracking-[0.22em] uppercase transition-colors duration-150 min-w-[122px] min-h-[40px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                 selectedDepartment === 'MEN'
@@ -77,7 +78,7 @@ export function Hero({
 
             <button
               type="button"
-              onClick={() => handleBannerDepartmentClick('WOMEN')}
+              onClick={() => openDepartmentCollection('WOMEN')}
               aria-pressed={selectedDepartment === 'WOMEN'}
               className={`rounded-none border px-8 py-2.5 text-[11px] font-medium tracking-[0.22em] uppercase transition-colors duration-150 min-w-[122px] min-h-[40px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                 selectedDepartment === 'WOMEN'
@@ -111,7 +112,15 @@ export function Hero({
           isOwnerLoggedIn={isOwnerLoggedIn}
           productStats={productStats}
           onViewProduct={onViewProduct}
-          onViewAll={() => onViewAllDepartment('MEN')}
+          onOpenCategory={(category, subtitle) =>
+            onOpenCollection({
+              department: 'MEN',
+              category: category as CollectionCategoryFilter,
+              title: `MEN — ${category}`,
+              subtitle,
+            })
+          }
+          onViewAll={() => openDepartmentCollection('MEN')}
         />
 
         {/* WOMEN — Winter / Fall 2026 (Centered Simple Medium Bold Text, Not Thick) */}
@@ -123,7 +132,15 @@ export function Hero({
           isOwnerLoggedIn={isOwnerLoggedIn}
           productStats={productStats}
           onViewProduct={onViewProduct}
-          onViewAll={() => onViewAllDepartment('WOMEN')}
+          onOpenCategory={(category, subtitle) =>
+            onOpenCollection({
+              department: 'WOMEN',
+              category: category as CollectionCategoryFilter,
+              title: `WOMEN — ${category}`,
+              subtitle,
+            })
+          }
+          onViewAll={() => openDepartmentCollection('WOMEN')}
         />
 
         {/* Full-Width 4-Column Structural Brand Pillars */}
@@ -157,6 +174,7 @@ interface DepartmentShowcaseRowProps {
   isOwnerLoggedIn: boolean;
   productStats: Record<string, ProductStats>;
   onViewProduct: (product: ProductItem) => void;
+  onOpenCategory: (category: string, subtitle: string) => void;
   onViewAll: () => void;
 }
 
@@ -168,6 +186,7 @@ function DepartmentShowcaseRow({
   isOwnerLoggedIn,
   productStats,
   onViewProduct,
+  onOpenCategory,
   onViewAll,
 }: DepartmentShowcaseRowProps) {
   const matchingWinterProducts = PRODUCTS.filter(
@@ -265,12 +284,12 @@ function DepartmentShowcaseRow({
           );
         })}
 
-        {/* Remaining slots up to 4 cleanly point to department Winter categories */}
+        {/* Remaining slots up to 4 cleanly point to department categories */}
         {upcomingSlots.map((slot) => (
           <article key={`${department}-slot-${slot.id}`} className="group flex flex-col bg-white">
             <button
               type="button"
-              onClick={onViewAll}
+              onClick={() => onOpenCategory(slot.title, slot.subtitle)}
               className="aspect-[3/4] w-full bg-[#F5F4F1] flex flex-col items-center justify-center p-5 text-center gap-2 focus-visible:outline-2 focus-visible:outline-[#111111] group-hover:bg-[#EFECE6] transition-colors"
             >
               <ImageIcon className="w-6 h-6 text-[#999999]" />
@@ -280,7 +299,11 @@ function DepartmentShowcaseRow({
 
             <div className="pt-3 flex flex-col gap-1 flex-1 justify-between">
               <div>
-                <button type="button" onClick={onViewAll} className="text-left block w-full">
+                <button
+                  type="button"
+                  onClick={() => onOpenCategory(slot.title, slot.subtitle)}
+                  className="text-left block w-full"
+                >
                   <h3 className="text-xs sm:text-sm font-normal text-[#111111] group-hover:underline underline-offset-4 leading-snug">
                     {department} {slot.title}
                   </h3>

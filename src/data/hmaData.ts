@@ -37,6 +37,7 @@ export interface ProductItem {
   fabric: string;
   sizes: string[];
   soldOutSizes?: string[];
+  sizeStock?: Record<string, number>;
   images: ProductImageSlot[];
 }
 
@@ -197,6 +198,7 @@ export const PRODUCTS: ProductItem[] = [
     fabric: 'Heavyweight brushed cotton-twill outer with smooth interior lining',
     sizes: ['S', 'M', 'L', 'XL'],
     soldOutSizes: ['S', 'M', 'XL'],
+    sizeStock: { S: 0, M: 0, L: 1, XL: 0 },
     images: [
       { label: 'Front View', src: '/assets/products/classic-black-utility-jacket-1.jpg' },
       { label: 'Side Profile', src: '/assets/products/classic-black-utility-jacket-2.jpg' },

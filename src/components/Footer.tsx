@@ -1,44 +1,30 @@
-import {
-  HMA_CONTACT_NUMBER,
-  HMA_LOGO_PATH,
-  type PolicyType,
-  type SummerCategory,
-  type WinterCategory,
-} from '../data/hmaData';
+import { HMA_CONTACT_NUMBER, HMA_LOGO_PATH, type PolicyType } from '../data/hmaData';
+import type { CollectionRoute } from './CollectionPage';
 
 interface FooterProps {
   isOwnerLoggedIn: boolean;
-  onSelectWinterCategory: (category: WinterCategory) => void;
-  onSelectSummerCategory: (category: SummerCategory) => void;
+  onNavigateHome: () => void;
+  onOpenCollection: (route: CollectionRoute) => void;
+  onOpenContact: () => void;
   onOpenPolicy: (policy: PolicyType) => void;
   onOpenOwnerLogin: () => void;
 }
 
 export function Footer({
   isOwnerLoggedIn,
-  onSelectWinterCategory,
-  onSelectSummerCategory,
+  onNavigateHome,
+  onOpenCollection,
+  onOpenContact,
   onOpenPolicy,
   onOpenOwnerLogin,
 }: FooterProps) {
-  const jumpToWinterCategory = (category: WinterCategory) => {
-    onSelectWinterCategory(category);
-    const el = document.getElementById('winter');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const jumpToSummerCategory = (category: SummerCategory) => {
-    onSelectSummerCategory(category);
-    const el = document.getElementById('summer');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
-
   return (
     <footer className="border-t border-[#E5E5E5] bg-white py-10">
       <div className="max-w-[1200px] mx-auto px-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
         <div className="flex flex-wrap items-center gap-4">
-          <a
-            href="#home"
+          <button
+            type="button"
+            onClick={onNavigateHome}
             className="inline-flex items-center gap-2.5 font-serif text-lg font-semibold tracking-[0.18em] text-[#111111]"
           >
             <img
@@ -48,7 +34,7 @@ export function Footer({
               className="w-9 h-9 rounded-md object-contain bg-[#241206] border border-[#4A3628]"
             />
             <span>HMA</span>
-          </a>
+          </button>
           <span aria-hidden="true" className="text-[#D4D4D4]">
             ·
           </span>
@@ -68,57 +54,118 @@ export function Footer({
           aria-label="Footer navigation"
           className="flex flex-wrap items-center gap-5 text-xs font-medium text-[#555555]"
         >
-          <a href="#home" className="hover:text-[#111111] transition-colors">
-            Home
-          </a>
           <button
             type="button"
-            onClick={() => jumpToWinterCategory('All')}
+            onClick={onNavigateHome}
+            className="hover:text-[#111111] transition-colors"
+          >
+            Home
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              onOpenCollection({
+                season: 'Winter',
+                category: 'All',
+                title: 'Winter Collection',
+                subtitle: 'Fall / Winter Apparel',
+              })
+            }
             className="hover:text-[#111111] transition-colors"
           >
             Winter
           </button>
           <button
             type="button"
-            onClick={() => jumpToSummerCategory('All')}
+            onClick={() =>
+              onOpenCollection({
+                season: 'Summer',
+                category: 'All',
+                title: 'Summer Collection',
+                subtitle: 'Warm-Weather Apparel',
+              })
+            }
             className="hover:text-[#111111] transition-colors"
           >
             Summer
           </button>
           <button
             type="button"
-            onClick={() => jumpToWinterCategory('Jackets & Sweater')}
+            onClick={() =>
+              onOpenCollection({
+                season: 'Winter',
+                category: 'Jackets & Sweater',
+                title: 'Jackets & Sweater',
+                subtitle: 'Outerwear & Heavy Knits',
+              })
+            }
             className="hover:text-[#111111] transition-colors"
           >
             Jackets &amp; Sweater
           </button>
           <button
             type="button"
-            onClick={() => jumpToWinterCategory('Polos')}
+            onClick={() =>
+              onOpenCollection({
+                category: 'Polos',
+                title: 'Polos',
+                subtitle: 'Knit & Collar Essentials',
+              })
+            }
             className="hover:text-[#111111] transition-colors"
           >
             Polos
           </button>
           <button
             type="button"
-            onClick={() => jumpToSummerCategory('T-Shirts')}
+            onClick={() =>
+              onOpenCollection({
+                season: 'Summer',
+                category: 'T-Shirts',
+                title: 'T-Shirts',
+                subtitle: 'Heavyweight & Supima Tees',
+              })
+            }
             className="hover:text-[#111111] transition-colors"
           >
             T-Shirts
           </button>
           <button
             type="button"
-            onClick={() => jumpToWinterCategory('Bottoms')}
+            onClick={() =>
+              onOpenCollection({
+                season: 'Winter',
+                category: 'Bottoms',
+                title: 'Bottoms',
+                subtitle: 'Pleated Trousers & Chinos',
+              })
+            }
             className="hover:text-[#111111] transition-colors"
           >
             Bottoms
           </button>
-          <a href="#shoes" className="hover:text-[#111111] transition-colors">
+          <button
+            type="button"
+            onClick={() =>
+              onOpenCollection({
+                department: 'MEN',
+                season: 'Footwear',
+                category: 'Shoes',
+                title: 'Shoes',
+                subtitle: 'Loafers, Boots & Everyday Leather',
+              })
+            }
+            className="hover:text-[#111111] transition-colors"
+          >
             Shoes
-          </a>
-          <a href="#contact" className="hover:text-[#111111] transition-colors">
+          </button>
+          <button
+            type="button"
+            onClick={onOpenContact}
+            className="hover:text-[#111111] transition-colors"
+          >
             Contact
-          </a>
+          </button>
           <button
             type="button"
             onClick={() => onOpenPolicy('shipping')}

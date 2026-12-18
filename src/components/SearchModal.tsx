@@ -3,36 +3,72 @@ import { Image as ImageIcon, Search, X } from 'lucide-react';
 import {
   PRODUCTS,
   type ProductItem,
-  type SummerCategory,
-  type WinterCategory,
 } from '../data/hmaData';
+import type { CollectionRoute } from './CollectionPage';
 
 interface SearchModalProps {
   open: boolean;
   onClose: () => void;
   onSelectProduct: (product: ProductItem) => void;
-  onSelectWinterCategory: (category: WinterCategory) => void;
-  onSelectSummerCategory: (category: SummerCategory) => void;
+  onOpenCollection: (route: CollectionRoute) => void;
 }
 
 const CATEGORY_TARGETS: Array<{
   label: string;
-  sectionId: string;
-  action: 'winter-jackets' | 'winter-polos' | 'summer-tshirts' | 'winter-bottoms' | 'shoes';
+  route: CollectionRoute;
 }> = [
-  { label: 'Jackets & Sweater', sectionId: 'winter', action: 'winter-jackets' },
-  { label: 'Polos', sectionId: 'winter', action: 'winter-polos' },
-  { label: 'T-Shirts', sectionId: 'summer', action: 'summer-tshirts' },
-  { label: 'Bottoms', sectionId: 'winter', action: 'winter-bottoms' },
-  { label: 'Shoes', sectionId: 'shoes', action: 'shoes' },
+  {
+    label: 'Jackets & Sweater',
+    route: {
+      season: 'Winter',
+      category: 'Jackets & Sweater',
+      title: 'Jackets & Sweater',
+      subtitle: 'Outerwear & Heavy Knits',
+    },
+  },
+  {
+    label: 'Polos',
+    route: {
+      category: 'Polos',
+      title: 'Polos',
+      subtitle: 'Knit & Collar Essentials',
+    },
+  },
+  {
+    label: 'T-Shirts',
+    route: {
+      season: 'Summer',
+      category: 'T-Shirts',
+      title: 'T-Shirts',
+      subtitle: 'Heavyweight & Supima Tees',
+    },
+  },
+  {
+    label: 'Bottoms',
+    route: {
+      season: 'Winter',
+      category: 'Bottoms',
+      title: 'Bottoms',
+      subtitle: 'Pleated Trousers & Chinos',
+    },
+  },
+  {
+    label: 'Shoes',
+    route: {
+      department: 'MEN',
+      season: 'Footwear',
+      category: 'Shoes',
+      title: 'Shoes',
+      subtitle: 'Loafers, Boots & Everyday Leather',
+    },
+  },
 ];
 
 export function SearchModal({
   open,
   onClose,
   onSelectProduct,
-  onSelectWinterCategory,
-  onSelectSummerCategory,
+  onOpenCollection,
 }: SearchModalProps) {
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -78,20 +114,9 @@ export function SearchModal({
     !trimmed ? false : cat.label.toLowerCase().includes(trimmed),
   );
 
-  const handleCategoryClick = (
-    item: (typeof CATEGORY_TARGETS)[number],
-  ) => {
-    if (item.action === 'winter-jackets') onSelectWinterCategory('Jackets & Sweater');
-    if (item.action === 'winter-polos') {
-      onSelectWinterCategory('Polos');
-      onSelectSummerCategory('Polos');
-    }
-    if (item.action === 'summer-tshirts') onSelectSummerCategory('T-Shirts');
-    if (item.action === 'winter-bottoms') onSelectWinterCategory('Bottoms');
-
+  const handleCategoryClick = (item: (typeof CATEGORY_TARGETS)[number]) => {
     onClose();
-    const el = document.getElementById(item.sectionId);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    onOpenCollection(item.route);
   };
 
   return (

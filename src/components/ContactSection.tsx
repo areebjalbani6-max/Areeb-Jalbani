@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { HMA_CONTACT_NUMBER } from '../data/hmaData';
 
 interface FormErrors {
@@ -10,7 +10,14 @@ interface FormErrors {
 
 const INQUIRY_TOPICS = ['Sizing & Fit Advice', 'Order Support', '15-Day Exchange', 'General Inquiry'];
 
-export function ContactSection() {
+interface ContactSectionProps {
+  onBackHome?: () => void;
+}
+
+export function ContactSection({ onBackHome }: ContactSectionProps) {
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [topic, setTopic] = useState(INQUIRY_TOPICS[0]);
@@ -52,8 +59,31 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="py-16 md:py-24 bg-[#FAFAFA]">
+    <section id="contact" className="py-10 md:py-16 bg-[#FAFAFA] min-h-[70vh]">
       <div className="max-w-[1200px] mx-auto px-6">
+        {onBackHome && (
+          <div className="flex items-center justify-between gap-4 pb-6 mb-10 border-b border-[#E5E5E5]">
+            <nav aria-label="Breadcrumb" className="text-xs text-[#666666] flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onBackHome}
+                className="hover:text-[#111111] transition-colors"
+              >
+                Home
+              </button>
+              <span>/</span>
+              <span className="text-[#111111] font-medium">Contact</span>
+            </nav>
+            <button
+              type="button"
+              onClick={onBackHome}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#111111] hover:text-[#666666] transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to Home</span>
+            </button>
+          </div>
+        )}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-5">
             <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#7A6345] mb-2">
