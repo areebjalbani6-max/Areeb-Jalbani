@@ -20,14 +20,45 @@ export interface PolicyDetails {
   points: string[];
 }
 
+export interface ProductImageSlot {
+  label: string;
+  src: string | null;
+}
+
+export interface ProductItem {
+  id: string;
+  name: string;
+  category: Exclude<WinterCategory, 'All'> | Exclude<SummerCategory, 'All'> | 'Shoes';
+  season: 'Winter' | 'Summer' | 'Footwear';
+  departments: Array<'MEN' | 'WOMEN'>;
+  pricePkr: number;
+  priceFormatted: string;
+  description: string;
+  fabric: string;
+  sizes: string[];
+  soldOutSizes?: string[];
+  images: ProductImageSlot[];
+}
+
 export const HMA_LOGO_PATH = '/assets/aistudio/HMA_473be09d.png';
+export const HERO_BANNER_PATH = '/assets/aistudio/Introspective_Editorial_Studio_Portrait_d4fe630c.png';
+export const HMA_CHOCOLATE_HEX = '#301A0A';
 export const HMA_CONTACT_NUMBER = '03342211901';
+export const HMA_WHATSAPP_NUMBER = '923342211901';
+export const FREE_DELIVERY_THRESHOLD = 5000;
+export const STANDARD_DELIVERY_FEE = 250;
+
+export function buildWhatsAppOrderUrl(message: string): string {
+  return `https://wa.me/${HMA_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
 
 export const HERO_CAMPAIGN = {
-  eyebrow: 'HMA Clothing · Quiet Luxury Apparel',
-  headline: 'Quiet tailoring. Built to endure.',
-  subtitle:
-    'HMA Clothing is an understated house for Men and Women focused on natural drape, refined proportion, and enduring restraint across Winter and Summer edits.',
+  eyebrow: 'HMA Clothing',
+  headline: 'Effortless Style. Built to Endure.',
+  introLineOne:
+    'HMA Clothing brings together tailored silhouettes, natural fabrics, and refined everyday comfort for Men and Women across Pakistan.',
+  introLineTwo:
+    'Every piece is cut with clean proportion and durable craftsmanship—built to wear effortlessly across every season.',
 };
 
 export const BRAND_PILLARS = [
@@ -46,7 +77,7 @@ export const BRAND_PILLARS = [
   {
     index: '03',
     label: 'Identity',
-    value: 'Understated Craft',
+    value: 'Refined Craft',
     detail: 'Zero loud branding—defined solely by cut, cloth, and finish.',
   },
   {
@@ -144,3 +175,34 @@ export const POLICIES: Record<PolicyType, PolicyDetails> = {
     ],
   },
 };
+
+export const WOMEN_SHOWCASE_SLOTS: Array<{ id: string; title: string; subtitle: string }> = [
+  { id: 'Jackets & Sweater', title: 'Jackets & Sweater', subtitle: 'Outerwear & Knitwear' },
+  { id: 'Polos', title: 'Polos', subtitle: 'Knit & Collar Essentials' },
+  { id: 'T-Shirts', title: 'T-Shirts', subtitle: 'Everyday Cotton Tees' },
+  { id: 'Bottoms', title: 'Bottoms', subtitle: 'Tailored Trousers' },
+];
+
+export const PRODUCTS: ProductItem[] = [
+  {
+    id: 'classic-black-utility-jacket',
+    name: 'Classic Black Utility Jacket',
+    category: 'Jackets & Sweater',
+    season: 'Winter',
+    departments: ['MEN'],
+    pricePkr: 5999,
+    priceFormatted: 'Rs. 5,999',
+    description:
+      'Structured matte-black winter utility jacket featuring crisp utility pockets, clean collar tailoring, and a relaxed everyday drape built for cold-weather layering.',
+    fabric: 'Heavyweight brushed cotton-twill outer with smooth interior lining',
+    sizes: ['S', 'M', 'L', 'XL'],
+    soldOutSizes: ['S', 'M', 'XL'],
+    images: [
+      { label: 'Front View', src: '/assets/products/classic-black-utility-jacket-1.jpg' },
+      { label: 'Side Profile', src: '/assets/products/classic-black-utility-jacket-2.jpg' },
+      { label: 'Detail Look', src: '/assets/products/classic-black-utility-jacket-3.jpg' },
+      { label: 'Studio Fit', src: '/assets/products/classic-black-utility-jacket-4.jpg' },
+    ],
+  },
+];
+

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Menu, X } from 'lucide-react';
+import { ChevronDown, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import {
   HMA_CONTACT_NUMBER,
   HMA_LOGO_PATH,
@@ -12,10 +12,16 @@ import type { ShopDepartment } from './Hero';
 
 interface NavbarProps {
   selectedDepartment: ShopDepartment;
+  cartCount: number;
+  isOwnerLoggedIn: boolean;
   onSelectDepartment: (dept: ShopDepartment) => void;
   onSelectWinterCategory: (category: WinterCategory) => void;
   onSelectSummerCategory: (category: SummerCategory) => void;
   onOpenPolicy: (policy: PolicyType) => void;
+  onOpenSearch: () => void;
+  onOpenCart: () => void;
+  onOpenOwnerLogin: () => void;
+  onNavigateHome: () => void;
 }
 
 type DepartmentMenuAction = 'Jackets & Sweater' | 'Polos' | 'T-Shirts' | 'Bottoms' | 'Shoes';
@@ -46,10 +52,16 @@ const SUMMER_SUBMENU: Array<{ label: Exclude<SummerCategory, 'All'> }> = [
 
 export function Navbar({
   selectedDepartment,
+  cartCount,
+  isOwnerLoggedIn,
   onSelectDepartment,
   onSelectWinterCategory,
   onSelectSummerCategory,
   onOpenPolicy,
+  onOpenSearch,
+  onOpenCart,
+  onOpenOwnerLogin,
+  onNavigateHome,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menMenuOpen, setMenMenuOpen] = useState(false);
@@ -110,27 +122,28 @@ export function Navbar({
     };
   }, []);
 
-  const jumpToWinterCategory = (category: WinterCategory) => {
-    onSelectWinterCategory(category);
+  const scrollToSection = (id: string) => {
+    onNavigateHome();
     closeAllDropdowns();
     setMobileOpen(false);
-    const el = document.getElementById('winter');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    window.setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 40);
+  };
+
+  const jumpToWinterCategory = (category: WinterCategory) => {
+    onSelectWinterCategory(category);
+    scrollToSection('winter');
   };
 
   const jumpToSummerCategory = (category: SummerCategory) => {
     onSelectSummerCategory(category);
-    closeAllDropdowns();
-    setMobileOpen(false);
-    const el = document.getElementById('summer');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    scrollToSection('summer');
   };
 
   const jumpToShoesSection = () => {
-    closeAllDropdowns();
-    setMobileOpen(false);
-    const el = document.getElementById('shoes');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    scrollToSection('shoes');
   };
 
   const handleSelectDepartmentItem = (
@@ -143,10 +156,7 @@ export function Navbar({
     } else if (action === 'Polos') {
       onSelectWinterCategory('Polos');
       onSelectSummerCategory('Polos');
-      closeAllDropdowns();
-      setMobileOpen(false);
-      const el = document.getElementById('winter');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
+      scrollToSection('winter');
     } else if (action === 'T-Shirts') {
       jumpToSummerCategory('T-Shirts');
     } else if (action === 'Bottoms') {
@@ -157,10 +167,7 @@ export function Navbar({
   };
 
   const jumpToContactSection = () => {
-    closeAllDropdowns();
-    setMobileOpen(false);
-    const el = document.getElementById('contact');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    scrollToSection('contact');
   };
 
   const handleOpenPolicy = (policy: PolicyType) => {
@@ -171,46 +178,110 @@ export function Navbar({
 
   return (
     <>
-      {/* Centered Brand Header Band (slightly offset below top, above nav options) */}
-      <div className="bg-[#0B0B0C] border-b border-[#1D1F24]">
-        <div className="max-w-[1200px] mx-auto px-6 pt-5 pb-4 flex items-center justify-between lg:justify-center">
+      {/* Top Announcement Bar (FITTED-style black top strip) */}
+      <div className="bg-[#111111] py-2 px-4 text-center">
+        <p className="font-sans tabular-nums text-[11px] sm:text-xs font-medium tracking-[0.14em] uppercase text-white">
+          Free Delivery over Rs. 5,000/-
+        </p>
+      </div>
+
+      {/* Centered Brand Header Band with Search Icon on Left (slightly above Home) */}
+      <div className="bg-white border-b border-[#E5E5E5]">
+        <div className="max-w-[1200px] mx-auto px-6 pt-5 pb-4 grid grid-cols-3 items-center">
+          {/* Left: Product Search Icon (slightly above Home nav item) */}
+          <div className="justify-self-start">
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              aria-label="Search products"
+              className="inline-flex items-center gap-2 px-2.5 py-2 border border-[#D4D4D4] bg-white text-[#111111] hover:border-[#111111] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+            >
+              <Search className="w-4 h-4 text-[#111111]" />
+              <span className="hidden sm:inline text-xs font-medium tracking-wide">Search</span>
+            </button>
+          </div>
+
+          {/* Center: HMA Monogram + Wordmark */}
           <a
             href="#home"
-            className="inline-flex items-center gap-3.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToSection('home');
+            }}
+            className="justify-self-center inline-flex items-center gap-3.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-sm"
           >
             <img
               src={HMA_LOGO_PATH}
               alt="HMA Monogram"
               referrerPolicy="no-referrer"
-              className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg object-contain bg-[#241206] border border-[#4A3628] shadow-md shrink-0"
+              className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg object-contain bg-[#241206] border border-[#4A3628] shadow-sm shrink-0"
             />
-            <span className="font-serif text-3xl sm:text-4xl font-semibold tracking-[0.22em] text-[#F3F1EC]">
+            <span className="font-serif text-3xl sm:text-4xl font-semibold tracking-[0.22em] text-[#111111]">
               HMA
             </span>
           </a>
 
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-expanded={mobileOpen}
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-[#26282D] bg-[#141518] text-[#F3F1EC] hover:bg-[#1C1D21] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8B28E]"
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          {/* Right: Owner Login / Account + Cart Button + Mobile Menu Button */}
+          <div className="justify-self-end flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenOwnerLogin}
+              aria-label={isOwnerLoggedIn ? 'Owner Overview' : 'Owner Login'}
+              title={isOwnerLoggedIn ? 'Owner Logged In' : 'Owner Login'}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-2 border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] ${
+                isOwnerLoggedIn
+                  ? 'border-[#301A0A] bg-[#301A0A] text-white'
+                  : 'border-[#D4D4D4] bg-white text-[#111111] hover:border-[#111111]'
+              }`}
+            >
+              <User className="w-4 h-4" />
+              {isOwnerLoggedIn && (
+                <span className="hidden sm:inline text-xs font-medium tracking-wide">Owner</span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenCart}
+              aria-label="Open shopping cart"
+              className="relative inline-flex items-center gap-2 px-2.5 py-2 border border-[#D4D4D4] bg-white text-[#111111] hover:border-[#111111] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+            >
+              <ShoppingBag className="w-4 h-4 text-[#111111]" />
+              <span className="hidden sm:inline text-xs font-medium tracking-wide">Cart</span>
+              {cartCount > 0 && (
+                <span className="font-sans tabular-nums inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 bg-[#111111] text-white text-[10px] font-semibold">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-expanded={mobileOpen}
+              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="lg:hidden inline-flex items-center justify-center w-11 h-11 border border-[#D4D4D4] bg-white text-[#111111] hover:bg-[#F5F5F5] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Navigation Options Row Below Centered Brand */}
-      <header className="sticky top-0 z-40 bg-[#0B0B0C]/95 backdrop-blur-md border-b border-[#222428]">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E5E5]">
         <div className="hidden lg:flex max-w-[1200px] mx-auto px-6 h-12 items-center justify-center">
           <nav
             aria-label="Primary navigation"
-            className="flex items-center gap-4 xl:gap-6 text-xs xl:text-sm font-medium text-[#A19E97]"
+            className="flex items-center gap-4 xl:gap-6 text-xs xl:text-sm font-medium text-[#555555]"
           >
             <a
               href="#home"
-              className="whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] hover:underline underline-offset-4 decoration-[#C8B28E] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('home');
+              }}
+              className="whitespace-nowrap shrink-0 py-1 hover:text-[#111111] hover:underline underline-offset-4 decoration-[#111111] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-sm"
             >
               Home
             </a>
@@ -225,26 +296,26 @@ export function Navbar({
                   setMenMenuOpen(next);
                 }}
                 aria-expanded={menMenuOpen}
-                className={`inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm ${
-                  selectedDepartment === 'MEN' ? 'text-[#F3F1EC]' : ''
+                className={`inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-1 hover:text-[#111111] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-sm ${
+                  selectedDepartment === 'MEN' ? 'text-[#111111] font-semibold' : ''
                 }`}
               >
                 <span>MEN</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                    menMenuOpen ? 'rotate-180 text-[#C8B28E]' : ''
+                    menMenuOpen ? 'rotate-180 text-[#111111]' : ''
                   }`}
                 />
               </button>
 
               {menMenuOpen && (
-                <div className="absolute left-0 top-full mt-2 w-48 rounded-lg border border-[#26282D] bg-[#131416] p-1.5 shadow-xl space-y-0.5">
+                <div className="absolute left-0 top-full mt-2 w-48 border border-[#E5E5E5] bg-white p-1.5 shadow-xl space-y-0.5">
                   {MEN_SUBMENU.map((sub) => (
                     <button
                       key={sub.action}
                       type="button"
                       onClick={() => handleSelectDepartmentItem('MEN', sub.action)}
-                      className="w-full text-left px-3 py-2 text-xs font-medium text-[#F3F1EC] hover:bg-[#1B1C20] rounded-md transition-colors"
+                      className="w-full text-left px-3 py-2 text-xs font-medium text-[#111111] hover:bg-[#F5F5F5] transition-colors"
                     >
                       {sub.label}
                     </button>
@@ -263,26 +334,26 @@ export function Navbar({
                   setWomenMenuOpen(next);
                 }}
                 aria-expanded={womenMenuOpen}
-                className={`inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm ${
-                  selectedDepartment === 'WOMEN' ? 'text-[#F3F1EC]' : ''
+                className={`inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-1 hover:text-[#111111] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-sm ${
+                  selectedDepartment === 'WOMEN' ? 'text-[#111111] font-semibold' : ''
                 }`}
               >
                 <span>WOMEN</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                    womenMenuOpen ? 'rotate-180 text-[#C8B28E]' : ''
+                    womenMenuOpen ? 'rotate-180 text-[#111111]' : ''
                   }`}
                 />
               </button>
 
               {womenMenuOpen && (
-                <div className="absolute left-0 top-full mt-2 w-48 rounded-lg border border-[#26282D] bg-[#131416] p-1.5 shadow-xl space-y-0.5">
+                <div className="absolute left-0 top-full mt-2 w-48 border border-[#E5E5E5] bg-white p-1.5 shadow-xl space-y-0.5">
                   {WOMEN_SUBMENU.map((sub) => (
                     <button
                       key={sub.action}
                       type="button"
                       onClick={() => handleSelectDepartmentItem('WOMEN', sub.action)}
-                      className="w-full text-left px-3 py-2 text-xs font-medium text-[#F3F1EC] hover:bg-[#1B1C20] rounded-md transition-colors"
+                      className="w-full text-left px-3 py-2 text-xs font-medium text-[#111111] hover:bg-[#F5F5F5] transition-colors"
                     >
                       {sub.label}
                     </button>
@@ -301,24 +372,24 @@ export function Navbar({
                   setWinterMenuOpen(next);
                 }}
                 aria-expanded={winterMenuOpen}
-                className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
+                className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-1 hover:text-[#111111] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-sm"
               >
                 <span>Winter</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                    winterMenuOpen ? 'rotate-180 text-[#C8B28E]' : ''
+                    winterMenuOpen ? 'rotate-180 text-[#111111]' : ''
                   }`}
                 />
               </button>
 
               {winterMenuOpen && (
-                <div className="absolute left-0 top-full mt-2 w-48 rounded-lg border border-[#26282D] bg-[#131416] p-1.5 shadow-xl">
+                <div className="absolute left-0 top-full mt-2 w-48 border border-[#E5E5E5] bg-white p-1.5 shadow-xl">
                   {WINTER_SUBMENU.map((sub) => (
                     <button
                       key={sub.label}
                       type="button"
                       onClick={() => jumpToWinterCategory(sub.label)}
-                      className="w-full text-left px-3 py-2 text-xs font-medium text-[#F3F1EC] hover:bg-[#1B1C20] rounded-md transition-colors"
+                      className="w-full text-left px-3 py-2 text-xs font-medium text-[#111111] hover:bg-[#F5F5F5] transition-colors"
                     >
                       {sub.label}
                     </button>
@@ -337,24 +408,24 @@ export function Navbar({
                   setSummerMenuOpen(next);
                 }}
                 aria-expanded={summerMenuOpen}
-                className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
+                className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-1 hover:text-[#111111] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-sm"
               >
                 <span>Summer</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                    summerMenuOpen ? 'rotate-180 text-[#C8B28E]' : ''
+                    summerMenuOpen ? 'rotate-180 text-[#111111]' : ''
                   }`}
                 />
               </button>
 
               {summerMenuOpen && (
-                <div className="absolute left-0 top-full mt-2 w-44 rounded-lg border border-[#26282D] bg-[#131416] p-1.5 shadow-xl space-y-0.5">
+                <div className="absolute left-0 top-full mt-2 w-44 border border-[#E5E5E5] bg-white p-1.5 shadow-xl space-y-0.5">
                   {SUMMER_SUBMENU.map((sub) => (
                     <button
                       key={sub.label}
                       type="button"
                       onClick={() => jumpToSummerCategory(sub.label)}
-                      className="w-full text-left px-3 py-2 text-xs font-medium text-[#F3F1EC] hover:bg-[#1B1C20] rounded-md transition-colors"
+                      className="w-full text-left px-3 py-2 text-xs font-medium text-[#111111] hover:bg-[#F5F5F5] transition-colors"
                     >
                       {sub.label}
                     </button>
@@ -369,7 +440,7 @@ export function Navbar({
                 e.preventDefault();
                 jumpToWinterCategory('Jackets & Sweater');
               }}
-              className="whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] hover:underline underline-offset-4 decoration-[#C8B28E] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
+              className="whitespace-nowrap shrink-0 py-1 hover:text-[#111111] hover:underline underline-offset-4 decoration-[#111111] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-sm"
             >
               Jackets &amp; Sweater
             </a>
@@ -380,7 +451,7 @@ export function Navbar({
                 e.preventDefault();
                 jumpToWinterCategory('Polos');
               }}
-              className="whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] hover:underline underline-offset-4 decoration-[#C8B28E] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
+              className="whitespace-nowrap shrink-0 py-1 hover:text-[#111111] hover:underline underline-offset-4 decoration-[#111111] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-sm"
             >
               Polos
             </a>
@@ -391,7 +462,7 @@ export function Navbar({
                 e.preventDefault();
                 jumpToSummerCategory('T-Shirts');
               }}
-              className="whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] hover:underline underline-offset-4 decoration-[#C8B28E] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
+              className="whitespace-nowrap shrink-0 py-1 hover:text-[#111111] hover:underline underline-offset-4 decoration-[#111111] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-sm"
             >
               T-Shirts
             </a>
@@ -402,7 +473,7 @@ export function Navbar({
                 e.preventDefault();
                 jumpToWinterCategory('Bottoms');
               }}
-              className="whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] hover:underline underline-offset-4 decoration-[#C8B28E] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
+              className="whitespace-nowrap shrink-0 py-1 hover:text-[#111111] hover:underline underline-offset-4 decoration-[#111111] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-sm"
             >
               Bottoms
             </a>
@@ -417,31 +488,31 @@ export function Navbar({
                   setContactMenuOpen(next);
                 }}
                 aria-expanded={contactMenuOpen}
-                className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
+                className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-1 hover:text-[#111111] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-sm"
               >
                 <span>Contact</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                    contactMenuOpen ? 'rotate-180 text-[#C8B28E]' : ''
+                    contactMenuOpen ? 'rotate-180 text-[#111111]' : ''
                   }`}
                 />
               </button>
 
               {contactMenuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-56 rounded-lg border border-[#26282D] bg-[#131416] p-2 shadow-xl space-y-1">
+                <div className="absolute right-0 top-full mt-2 w-56 border border-[#E5E5E5] bg-white p-2 shadow-xl space-y-1">
                   <a
                     href={`tel:${HMA_CONTACT_NUMBER}`}
-                    className="flex items-center justify-between px-3 py-2 text-xs font-medium text-[#F3F1EC] hover:bg-[#1B1C20] rounded-md transition-colors"
+                    className="flex items-center justify-between px-3 py-2 text-xs font-medium text-[#111111] hover:bg-[#F5F5F5] transition-colors"
                   >
-                    <span className="text-[#A19E97]">Number</span>
-                    <span className="font-sans tabular-nums tracking-wide font-semibold text-[#C8B28E]">
+                    <span className="text-[#666666]">Number</span>
+                    <span className="font-sans tabular-nums tracking-wide font-semibold text-[#111111]">
                       {HMA_CONTACT_NUMBER}
                     </span>
                   </a>
                   <button
                     type="button"
                     onClick={jumpToContactSection}
-                    className="w-full text-left px-3 py-2 text-xs font-medium text-[#F3F1EC] hover:bg-[#1B1C20] rounded-md transition-colors"
+                    className="w-full text-left px-3 py-2 text-xs font-medium text-[#111111] hover:bg-[#F5F5F5] transition-colors"
                   >
                     Send Message
                   </button>
@@ -459,29 +530,29 @@ export function Navbar({
                   setPolicyMenuOpen(next);
                 }}
                 aria-expanded={policyMenuOpen}
-                className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-1 hover:text-[#F3F1EC] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B28E] rounded-sm"
+                className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-1 hover:text-[#111111] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-sm"
               >
                 <span>Policy</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                    policyMenuOpen ? 'rotate-180 text-[#C8B28E]' : ''
+                    policyMenuOpen ? 'rotate-180 text-[#111111]' : ''
                   }`}
                 />
               </button>
 
               {policyMenuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-52 rounded-lg border border-[#26282D] bg-[#131416] p-1.5 shadow-xl space-y-0.5">
+                <div className="absolute right-0 top-full mt-2 w-52 border border-[#E5E5E5] bg-white p-1.5 shadow-xl space-y-0.5">
                   <button
                     type="button"
                     onClick={() => handleOpenPolicy('shipping')}
-                    className="w-full text-left px-3 py-2 text-xs font-medium text-[#F3F1EC] hover:bg-[#1B1C20] rounded-md transition-colors"
+                    className="w-full text-left px-3 py-2 text-xs font-medium text-[#111111] hover:bg-[#F5F5F5] transition-colors"
                   >
                     Delivery Policy
                   </button>
                   <button
                     type="button"
                     onClick={() => handleOpenPolicy('exchange')}
-                    className="w-full text-left px-3 py-2 text-xs font-medium text-[#F3F1EC] hover:bg-[#1B1C20] rounded-md transition-colors"
+                    className="w-full text-left px-3 py-2 text-xs font-medium text-[#111111] hover:bg-[#F5F5F5] transition-colors"
                   >
                     Exchange Policy
                   </button>
@@ -493,34 +564,37 @@ export function Navbar({
 
         {/* Mobile navigation drawer */}
         {mobileOpen && (
-          <div className="lg:hidden border-t border-[#222428] bg-[#0B0B0C] px-6 py-4 max-h-[80vh] overflow-y-auto">
+          <div className="lg:hidden border-t border-[#E5E5E5] bg-white px-6 py-4 max-h-[80vh] overflow-y-auto">
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
               <a
                 href="#home"
-                onClick={() => setMobileOpen(false)}
-                className="py-3 text-base font-medium text-[#F3F1EC] border-b border-[#222428] hover:text-[#C8B28E]"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection('home');
+                }}
+                className="py-3 text-base font-medium text-[#111111] border-b border-[#EEEEEE]"
               >
                 Home
               </a>
 
-              <div className="py-3 border-b border-[#222428]">
+              <div className="py-3 border-b border-[#EEEEEE]">
                 <button
                   type="button"
                   onClick={() => {
                     onSelectDepartment('MEN');
                     jumpToWinterCategory('All');
                   }}
-                  className="text-base font-medium text-[#F3F1EC] hover:text-[#C8B28E] mb-2 block"
+                  className="text-base font-medium text-[#111111] mb-2 block"
                 >
                   MEN
                 </button>
-                <div className="pl-4 flex flex-col gap-2 text-sm text-[#A19E97]">
+                <div className="pl-4 flex flex-col gap-2 text-sm text-[#555555]">
                   {MEN_SUBMENU.map((sub) => (
                     <button
                       key={sub.action}
                       type="button"
                       onClick={() => handleSelectDepartmentItem('MEN', sub.action)}
-                      className="text-left py-1 hover:text-[#F3F1EC]"
+                      className="text-left py-1 hover:text-[#111111]"
                     >
                       {sub.label}
                     </button>
@@ -528,24 +602,24 @@ export function Navbar({
                 </div>
               </div>
 
-              <div className="py-3 border-b border-[#222428]">
+              <div className="py-3 border-b border-[#EEEEEE]">
                 <button
                   type="button"
                   onClick={() => {
                     onSelectDepartment('WOMEN');
                     jumpToWinterCategory('All');
                   }}
-                  className="text-base font-medium text-[#F3F1EC] hover:text-[#C8B28E] mb-2 block"
+                  className="text-base font-medium text-[#111111] mb-2 block"
                 >
                   WOMEN
                 </button>
-                <div className="pl-4 flex flex-col gap-2 text-sm text-[#A19E97]">
+                <div className="pl-4 flex flex-col gap-2 text-sm text-[#555555]">
                   {WOMEN_SUBMENU.map((sub) => (
                     <button
                       key={sub.action}
                       type="button"
                       onClick={() => handleSelectDepartmentItem('WOMEN', sub.action)}
-                      className="text-left py-1 hover:text-[#F3F1EC]"
+                      className="text-left py-1 hover:text-[#111111]"
                     >
                       {sub.label}
                     </button>
@@ -553,21 +627,21 @@ export function Navbar({
                 </div>
               </div>
 
-              <div className="py-3 border-b border-[#222428]">
+              <div className="py-3 border-b border-[#EEEEEE]">
                 <button
                   type="button"
                   onClick={() => jumpToWinterCategory('All')}
-                  className="text-base font-medium text-[#F3F1EC] hover:text-[#C8B28E] mb-2 block"
+                  className="text-base font-medium text-[#111111] mb-2 block"
                 >
                   Winter
                 </button>
-                <div className="pl-4 flex flex-col gap-2 text-sm text-[#A19E97]">
+                <div className="pl-4 flex flex-col gap-2 text-sm text-[#555555]">
                   {WINTER_SUBMENU.map((sub) => (
                     <button
                       key={sub.label}
                       type="button"
                       onClick={() => jumpToWinterCategory(sub.label)}
-                      className="text-left py-1 hover:text-[#F3F1EC]"
+                      className="text-left py-1 hover:text-[#111111]"
                     >
                       {sub.label}
                     </button>
@@ -575,21 +649,21 @@ export function Navbar({
                 </div>
               </div>
 
-              <div className="py-3 border-b border-[#222428]">
+              <div className="py-3 border-b border-[#EEEEEE]">
                 <button
                   type="button"
                   onClick={() => jumpToSummerCategory('All')}
-                  className="text-base font-medium text-[#F3F1EC] hover:text-[#C8B28E] mb-2 block"
+                  className="text-base font-medium text-[#111111] mb-2 block"
                 >
                   Summer
                 </button>
-                <div className="pl-4 flex flex-col gap-2 text-sm text-[#A19E97]">
+                <div className="pl-4 flex flex-col gap-2 text-sm text-[#555555]">
                   {SUMMER_SUBMENU.map((sub) => (
                     <button
                       key={sub.label}
                       type="button"
                       onClick={() => jumpToSummerCategory(sub.label)}
-                      className="text-left py-1 hover:text-[#F3F1EC]"
+                      className="text-left py-1 hover:text-[#111111]"
                     >
                       {sub.label}
                     </button>
@@ -600,7 +674,7 @@ export function Navbar({
               <button
                 type="button"
                 onClick={() => jumpToWinterCategory('Jackets & Sweater')}
-                className="text-left py-3 text-base font-medium text-[#F3F1EC] border-b border-[#222428] hover:text-[#C8B28E]"
+                className="text-left py-3 text-base font-medium text-[#111111] border-b border-[#EEEEEE]"
               >
                 Jackets &amp; Sweater
               </button>
@@ -608,7 +682,7 @@ export function Navbar({
               <button
                 type="button"
                 onClick={() => jumpToWinterCategory('Polos')}
-                className="text-left py-3 text-base font-medium text-[#F3F1EC] border-b border-[#222428] hover:text-[#C8B28E]"
+                className="text-left py-3 text-base font-medium text-[#111111] border-b border-[#EEEEEE]"
               >
                 Polos
               </button>
@@ -616,7 +690,7 @@ export function Navbar({
               <button
                 type="button"
                 onClick={() => jumpToSummerCategory('T-Shirts')}
-                className="text-left py-3 text-base font-medium text-[#F3F1EC] border-b border-[#222428] hover:text-[#C8B28E]"
+                className="text-left py-3 text-base font-medium text-[#111111] border-b border-[#EEEEEE]"
               >
                 T-Shirts
               </button>
@@ -624,41 +698,41 @@ export function Navbar({
               <button
                 type="button"
                 onClick={() => jumpToWinterCategory('Bottoms')}
-                className="text-left py-3 text-base font-medium text-[#F3F1EC] border-b border-[#222428] hover:text-[#C8B28E]"
+                className="text-left py-3 text-base font-medium text-[#111111] border-b border-[#EEEEEE]"
               >
                 Bottoms
               </button>
 
-              <div className="py-3 border-b border-[#222428]">
+              <div className="py-3 border-b border-[#EEEEEE]">
                 <button
                   type="button"
                   onClick={jumpToContactSection}
-                  className="text-base font-medium text-[#F3F1EC] hover:text-[#C8B28E] mb-1.5 block"
+                  className="text-base font-medium text-[#111111] mb-1.5 block"
                 >
                   Contact
                 </button>
                 <a
                   href={`tel:${HMA_CONTACT_NUMBER}`}
-                  className="pl-4 text-sm font-sans tabular-nums tracking-wide font-semibold text-[#C8B28E] block py-1"
+                  className="pl-4 text-sm font-sans tabular-nums tracking-wide font-semibold text-[#111111] block py-1"
                 >
                   {HMA_CONTACT_NUMBER}
                 </a>
               </div>
 
-              <div className="py-3 border-b border-[#222428]">
-                <span className="text-base font-medium text-[#F3F1EC] mb-2 block">Policy</span>
-                <div className="pl-4 flex flex-col gap-2 text-sm text-[#A19E97]">
+              <div className="py-3 border-b border-[#EEEEEE]">
+                <span className="text-base font-medium text-[#111111] mb-2 block">Policy</span>
+                <div className="pl-4 flex flex-col gap-2 text-sm text-[#555555]">
                   <button
                     type="button"
                     onClick={() => handleOpenPolicy('shipping')}
-                    className="text-left py-1 hover:text-[#F3F1EC]"
+                    className="text-left py-1 hover:text-[#111111]"
                   >
                     Delivery Policy
                   </button>
                   <button
                     type="button"
                     onClick={() => handleOpenPolicy('exchange')}
-                    className="text-left py-1 hover:text-[#F3F1EC]"
+                    className="text-left py-1 hover:text-[#111111]"
                   >
                     Exchange Policy
                   </button>

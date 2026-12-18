@@ -1,11 +1,11 @@
 {
   "name": "HMA Clothing",
   "short_name": "HMA",
-  "description": "Quiet luxury menswear and womenswear in Pakistan.",
+  "description": "HMA Clothing — Effortless menswear and womenswear in Pakistan.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0B0B0C",
-  "theme_color": "#0B0B0C",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
   "icons": [
     {
       "src": "/favicon-48x48.png",
