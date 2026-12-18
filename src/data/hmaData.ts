@@ -218,8 +218,8 @@ export const PRODUCTS: ProductItem[] = [
     category: 'Bottoms',
     season: 'Winter',
     departments: ['MEN'],
-    pricePkr: 4499,
-    priceFormatted: 'Rs. 4,499',
+    pricePkr: 3999,
+    priceFormatted: 'Rs. 3,999',
     description:
       'Crisp cream modern single-pleat Gurkha pants crafted with a structured high-rise waistband, brushed metal side-tab buckle detail, and a clean tapered straight leg.',
     fabric: 'Breathable structured cotton-twill blend with soft interior waistband finish',
