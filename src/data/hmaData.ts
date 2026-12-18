@@ -38,6 +38,7 @@ export interface ProductItem {
   sizes: string[];
   soldOutSizes?: string[];
   sizeStock?: Record<string, number>;
+  highlights?: string[];
   images: ProductImageSlot[];
 }
 
@@ -199,11 +200,41 @@ export const PRODUCTS: ProductItem[] = [
     sizes: ['S', 'M', 'L', 'XL'],
     soldOutSizes: ['S', 'M', 'XL'],
     sizeStock: { S: 0, M: 0, L: 1, XL: 0 },
+    highlights: [
+      'Structured point collar & dual chest flap pockets',
+      'Contrast matte-ivory snap button closure',
+      'Tailored straight hem for clean winter layering',
+    ],
     images: [
       { label: 'Front View', src: '/assets/products/classic-black-utility-jacket-1.jpg' },
       { label: 'Side Profile', src: '/assets/products/classic-black-utility-jacket-2.jpg' },
       { label: 'Detail Look', src: '/assets/products/classic-black-utility-jacket-3.jpg' },
       { label: 'Studio Fit', src: '/assets/products/classic-black-utility-jacket-4.jpg' },
+    ],
+  },
+  {
+    id: 'ivory-pleated-trouser',
+    name: 'CREAM MODERN SIDE TAB GHURKA PANTS',
+    category: 'Bottoms',
+    season: 'Winter',
+    departments: ['MEN'],
+    pricePkr: 4499,
+    priceFormatted: 'Rs. 4,499',
+    description:
+      'Crisp cream modern single-pleat Gurkha pants crafted with a structured high-rise waistband, brushed metal side-tab buckle detail, and a clean tapered straight leg.',
+    fabric: 'Breathable structured cotton-twill blend with soft interior waistband finish',
+    sizes: ['30', '32', '34', '36', '38'],
+    soldOutSizes: [],
+    highlights: [
+      'Single front pleats with clean tailored leg drape',
+      'Adjustable metal side-tab & center clasp waistband',
+      'Dual buttoned welt back pockets & crisp straight hem',
+    ],
+    images: [
+      { label: 'Side Profile', src: '/assets/products/ivory-pleated-trouser-4.jpg' },
+      { label: 'Full Front', src: '/assets/products/ivory-pleated-trouser-1.jpg' },
+      { label: 'Waistband Detail', src: '/assets/products/ivory-pleated-trouser-2.jpg' },
+      { label: 'Back View', src: '/assets/products/ivory-pleated-trouser-3.jpg' },
     ],
   },
 ];

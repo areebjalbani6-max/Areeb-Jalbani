@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import {
   ArrowLeft,
   ChevronDown,
@@ -9,6 +9,8 @@ import {
   Ruler,
   ShoppingBag,
   Star,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import {
   HMA_CONTACT_NUMBER,
@@ -32,11 +34,19 @@ interface ProductDetailPageProps {
   onRateProduct: (productId: string, stars: number) => void;
 }
 
-const SIZE_CHART_ROWS = [
+const TOP_SIZE_CHART_ROWS = [
   { size: 'S', chest: '40"', shoulder: '17.5"', length: '26.5"' },
   { size: 'M', chest: '42"', shoulder: '18.2"', length: '27.5"' },
   { size: 'L', chest: '44"', shoulder: '19.0"', length: '28.5"' },
   { size: 'XL', chest: '46"', shoulder: '19.8"', length: '29.5"' },
+];
+
+const BOTTOM_SIZE_CHART_ROWS = [
+  { size: '30', waist: '30"', thigh: '23.5"', length: '39.5"' },
+  { size: '32', waist: '32"', thigh: '24.5"', length: '40.0"' },
+  { size: '34', waist: '34"', thigh: '25.5"', length: '40.5"' },
+  { size: '36', waist: '36"', thigh: '26.5"', length: '41.0"' },
+  { size: '38', waist: '38"', thigh: '27.5"', length: '41.5"' },
 ];
 
 export function ProductDetailPage({
@@ -60,6 +70,8 @@ export function ProductDetailPage({
   const [quantity, setQuantity] = useState(1);
   const [sizeChartOpen, setSizeChartOpen] = useState(false);
   const [hoveredStar, setHoveredStar] = useState<number | null>(null);
+  const [zoomScale, setZoomScale] = useState<number>(1);
+  const [zoomOrigin, setZoomOrigin] = useState<{ x: number; y: number }>({ x: 50, y: 40 });
   const [openAccordion, setOpenAccordion] = useState<'details' | 'care' | 'shipping' | null>(
     'details',
   );
@@ -71,6 +83,8 @@ export function ProductDetailPage({
     setSelectedImageIdx(0);
     setSelectedSize(nextDefault);
     setQuantity(1);
+    setZoomScale(1);
+    setZoomOrigin({ x: 50, y: 40 });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [product]);
 
@@ -82,12 +96,39 @@ export function ProductDetailPage({
     setSelectedSize(size);
   };
 
+  const handleSelectImage = (idx: number) => {
+    setSelectedImageIdx(idx);
+    setZoomScale(1);
+  };
+
   const handlePrevImage = () => {
     setSelectedImageIdx((prev) => (prev - 1 + product.images.length) % product.images.length);
+    setZoomScale(1);
   };
 
   const handleNextImage = () => {
     setSelectedImageIdx((prev) => (prev + 1) % product.images.length);
+    setZoomScale(1);
+  };
+
+  const updateOriginFromEvent = (e: MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+    setZoomOrigin({ x, y });
+  };
+
+  const handleImageClick = (e: MouseEvent<HTMLDivElement>) => {
+    updateOriginFromEvent(e);
+    setZoomScale((prev) => (prev > 1 ? 1 : 1.85));
+  };
+
+  const handleZoomIn = () => {
+    setZoomScale((prev) => (prev >= 2.4 ? 2.4 : prev > 1 ? 2.4 : 1.85));
+  };
+
+  const handleZoomOut = () => {
+    setZoomScale((prev) => (prev > 1.85 ? 1.85 : 1));
   };
 
   return (
@@ -145,7 +186,7 @@ export function ProductDetailPage({
                   <button
                     key={slot.label}
                     type="button"
-                    onClick={() => setSelectedImageIdx(idx)}
+                    onClick={() => handleSelectImage(idx)}
                     aria-label={`View ${slot.label}`}
                     className={`aspect-[3/4] border overflow-hidden transition-all ${
                       isSelected
@@ -165,21 +206,69 @@ export function ProductDetailPage({
               })}
             </div>
 
-            {/* Main Large Product Frame */}
-            <div className="relative flex-1 aspect-[3/4] bg-[#F5F4F1] border border-[#E5E5E5] overflow-hidden">
+            {/* Main Large Product Frame with Interactive Click/Button Zoom */}
+            <div className="relative flex-1 aspect-[3/4] bg-[#F5F4F1] border border-[#E5E5E5] overflow-hidden select-none">
               {activeSlot?.src && (
-                <img
-                  src={activeSlot.src}
-                  alt={`${product.name} — ${activeSlot.label}`}
-                  className="w-full h-full object-cover object-top"
-                />
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={handleImageClick}
+                  onMouseMove={(e) => {
+                    if (zoomScale > 1) updateOriginFromEvent(e);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setZoomScale((prev) => (prev > 1 ? 1 : 1.85));
+                    }
+                  }}
+                  aria-label={zoomScale > 1 ? 'Zoom out image' : 'Zoom in image'}
+                  className={`w-full h-full overflow-hidden ${
+                    zoomScale > 1 ? 'cursor-zoom-out' : 'cursor-zoom-in'
+                  }`}
+                >
+                  <img
+                    src={activeSlot.src}
+                    alt={`${product.name} — ${activeSlot.label}`}
+                    style={{
+                      transform: `scale(${zoomScale})`,
+                      transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
+                    }}
+                    className="w-full h-full object-cover object-top transition-transform duration-200 ease-out"
+                  />
+                </div>
               )}
+
+              {/* Zoom Controls (Top Right) */}
+              <div className="absolute top-3 right-3 z-10 inline-flex items-center border border-[#D4D4D4] bg-white/95 shadow-xs">
+                <button
+                  type="button"
+                  onClick={handleZoomOut}
+                  disabled={zoomScale <= 1}
+                  aria-label="Zoom out"
+                  className="w-9 h-9 flex items-center justify-center text-[#111111] hover:bg-[#F5F5F5] disabled:text-[#BBBBBB] disabled:cursor-not-allowed transition-colors"
+                >
+                  <ZoomOut className="w-4 h-4" />
+                </button>
+                <span className="px-2 text-[11px] font-sans tabular-nums font-semibold text-[#111111] border-x border-[#E5E5E5] min-w-[46px] text-center">
+                  {Math.round(zoomScale * 100)}%
+                </span>
+                <button
+                  type="button"
+                  onClick={handleZoomIn}
+                  disabled={zoomScale >= 2.4}
+                  aria-label="Zoom in"
+                  className="w-9 h-9 flex items-center justify-center text-[#111111] hover:bg-[#F5F5F5] disabled:text-[#BBBBBB] disabled:cursor-not-allowed transition-colors"
+                >
+                  <ZoomIn className="w-4 h-4" />
+                </button>
+              </div>
 
               <button
                 type="button"
                 onClick={handlePrevImage}
                 aria-label="Previous photo"
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 border border-[#D4D4D4] text-[#111111] hover:bg-[#111111] hover:text-white flex items-center justify-center transition-colors"
+                className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 bg-white/90 border border-[#D4D4D4] text-[#111111] hover:bg-[#111111] hover:text-white flex items-center justify-center transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -187,12 +276,16 @@ export function ProductDetailPage({
                 type="button"
                 onClick={handleNextImage}
                 aria-label="Next photo"
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 border border-[#D4D4D4] text-[#111111] hover:bg-[#111111] hover:text-white flex items-center justify-center transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 bg-white/90 border border-[#D4D4D4] text-[#111111] hover:bg-[#111111] hover:text-white flex items-center justify-center transition-colors"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
 
-              <span className="absolute bottom-3 right-3 px-2.5 py-1 bg-white/90 border border-[#D4D4D4] text-[11px] font-sans tabular-nums font-semibold text-[#111111]">
+              <span className="absolute bottom-3 left-3 z-10 px-2.5 py-1 bg-white/90 border border-[#D4D4D4] text-[11px] font-medium text-[#555555]">
+                {zoomScale > 1 ? 'Move cursor to inspect · Click to reset' : 'Click image or + to zoom'}
+              </span>
+
+              <span className="absolute bottom-3 right-3 z-10 px-2.5 py-1 bg-white/90 border border-[#D4D4D4] text-[11px] font-sans tabular-nums font-semibold text-[#111111]">
                 {selectedImageIdx + 1} / {product.images.length}
               </span>
             </div>
@@ -280,7 +373,11 @@ export function ProductDetailPage({
                 </button>
               </div>
 
-              <div className="grid grid-cols-4 gap-2.5">
+              <div
+                className={`grid gap-2.5 ${
+                  product.sizes.length >= 5 ? 'grid-cols-5' : 'grid-cols-4'
+                }`}
+              >
                 {product.sizes.map((size) => {
                   const isSoldOut = soldOutSizes.includes(size);
                   const isSelected = selectedSize === size;
@@ -308,26 +405,49 @@ export function ProductDetailPage({
                   <p className="font-semibold text-[#111111] mb-2">
                     Garment Measurements (Inches)
                   </p>
-                  <table className="w-full text-left font-sans tabular-nums">
-                    <thead>
-                      <tr className="border-b border-[#E5E5E5] text-[#666666]">
-                        <th className="py-1.5">Size</th>
-                        <th className="py-1.5">Chest</th>
-                        <th className="py-1.5">Shoulder</th>
-                        <th className="py-1.5">Length</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {SIZE_CHART_ROWS.map((row) => (
-                        <tr key={row.size} className="border-b border-[#EEEEEE] last:border-b-0">
-                          <td className="py-1.5 font-semibold text-[#111111]">{row.size}</td>
-                          <td className="py-1.5 text-[#555555]">{row.chest}</td>
-                          <td className="py-1.5 text-[#555555]">{row.shoulder}</td>
-                          <td className="py-1.5 text-[#555555]">{row.length}</td>
+                  {product.category === 'Bottoms' ? (
+                    <table className="w-full text-left font-sans tabular-nums">
+                      <thead>
+                        <tr className="border-b border-[#E5E5E5] text-[#666666]">
+                          <th className="py-1.5">Size</th>
+                          <th className="py-1.5">Waist</th>
+                          <th className="py-1.5">Thigh</th>
+                          <th className="py-1.5">Length</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {BOTTOM_SIZE_CHART_ROWS.map((row) => (
+                          <tr key={row.size} className="border-b border-[#EEEEEE] last:border-b-0">
+                            <td className="py-1.5 font-semibold text-[#111111]">{row.size}</td>
+                            <td className="py-1.5 text-[#555555]">{row.waist}</td>
+                            <td className="py-1.5 text-[#555555]">{row.thigh}</td>
+                            <td className="py-1.5 text-[#555555]">{row.length}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  ) : (
+                    <table className="w-full text-left font-sans tabular-nums">
+                      <thead>
+                        <tr className="border-b border-[#E5E5E5] text-[#666666]">
+                          <th className="py-1.5">Size</th>
+                          <th className="py-1.5">Chest</th>
+                          <th className="py-1.5">Shoulder</th>
+                          <th className="py-1.5">Length</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {TOP_SIZE_CHART_ROWS.map((row) => (
+                          <tr key={row.size} className="border-b border-[#EEEEEE] last:border-b-0">
+                            <td className="py-1.5 font-semibold text-[#111111]">{row.size}</td>
+                            <td className="py-1.5 text-[#555555]">{row.chest}</td>
+                            <td className="py-1.5 text-[#555555]">{row.shoulder}</td>
+                            <td className="py-1.5 text-[#555555]">{row.length}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
                 </div>
               )}
             </div>
@@ -464,11 +584,13 @@ export function ProductDetailPage({
                 {openAccordion === 'details' && (
                   <div className="pb-4 text-xs sm:text-sm text-[#555555] leading-relaxed space-y-2">
                     <p>{product.description}</p>
-                    <ul className="list-disc pl-5 space-y-1">
-                      <li>Structured point collar &amp; dual chest flap pockets</li>
-                      <li>Contrast matte-ivory snap button closure</li>
-                      <li>Tailored straight hem for clean winter layering</li>
-                    </ul>
+                    {product.highlights && product.highlights.length > 0 && (
+                      <ul className="list-disc pl-5 space-y-1">
+                        {product.highlights.map((bullet) => (
+                          <li key={bullet}>{bullet}</li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 )}
               </div>
