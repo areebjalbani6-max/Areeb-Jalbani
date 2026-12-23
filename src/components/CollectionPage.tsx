@@ -353,13 +353,25 @@ export function CollectionPage({
                             onClick={() => onViewProduct(product)}
                             className="text-left block w-full"
                           >
-                            <h3 className="text-sm sm:text-base font-medium text-[#111111] group-hover:underline underline-offset-4 transition-colors leading-snug">
+                            <h3 className="font-sans text-sm sm:text-base font-bold text-[#111111] group-hover:underline underline-offset-4 transition-colors leading-snug">
                               {product.name}
                             </h3>
                           </button>
-                          <p className="font-sans tabular-nums text-sm font-semibold text-[#111111] mt-1.5">
-                            {product.priceFormatted}
-                          </p>
+                          <div className="flex flex-wrap items-center gap-2 mt-1.5 font-sans tabular-nums">
+                            {product.originalPriceFormatted && (
+                              <span className="text-xs text-[#888888] line-through">
+                                {product.originalPriceFormatted}
+                              </span>
+                            )}
+                            <span className="text-sm font-semibold text-[#111111]">
+                              {product.priceFormatted}
+                            </span>
+                            {product.discountLabel && (
+                              <span className="text-[10px] font-semibold uppercase tracking-wider text-red-700 bg-red-50 px-1.5 py-0.5 border border-red-200">
+                                {product.discountLabel}
+                              </span>
+                            )}
+                          </div>
                         </div>
 
                         <div className="space-y-2.5 pt-2.5 border-t border-[#EEEEEE]">

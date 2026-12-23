@@ -662,7 +662,7 @@ export function CheckoutPage({
                   onClick={() => onOpenPolicy('exchange')}
                   className="underline underline-offset-4 hover:text-[#111111]"
                 >
-                  Exchange Policy (15 Days)
+                  Exchange Policy (7 Days)
                 </button>
                 <button
                   type="button"

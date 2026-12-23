@@ -33,6 +33,9 @@ export interface ProductItem {
   departments: Array<'MEN' | 'WOMEN'>;
   pricePkr: number;
   priceFormatted: string;
+  originalPricePkr?: number;
+  originalPriceFormatted?: string;
+  discountLabel?: string;
   description: string;
   fabric: string;
   sizes: string[];
@@ -86,7 +89,7 @@ export const BRAND_PILLARS = [
     index: '04',
     label: 'Service',
     value: 'Nationwide Pakistan COD',
-    detail: 'Reliable courier delivery across Pakistan with 15-day exchange support.',
+    detail: 'Reliable courier delivery across Pakistan with 7-day exchange support.',
   },
 ];
 
@@ -167,13 +170,14 @@ export const POLICIES: Record<PolicyType, PolicyDetails> = {
   exchange: {
     id: 'exchange',
     label: 'Exchange Policy',
-    title: '15-Day Exchange Policy',
-    highlight: 'Sirf 15 din ke andar aap apna garment exchange kar sakte hain.',
+    title: '7-Day Exchange Policy',
+    highlight: 'Delivery ke 7 din ke andar aap apna item asani se exchange kar sakte hain.',
     points: [
-      '15-Day Window: Exchange requests are accepted strictly within 15 days from the date of delivery.',
-      'Garment Condition: Items must be unworn, unwashed, and returned in original packaging with all HMA tags attached.',
-      'Size & Piece Exchange: If the fit is not right, you can exchange for another size or piece of equal value within 15 days.',
-      'How to Request: Contact our team at 03342211901 with your order reference to arrange your exchange.',
+      '7-Day Window: Exchange requests are accepted within 7 days from the date your order is delivered.',
+      'Item Condition: Garments must be unworn, unwashed, and returned in original packaging with all HMA tags intact.',
+      'Size or Piece Exchange: If the size or fit is not right, you can smoothly exchange it for another size or an item of equal value.',
+      'Simple Process: Message us on WhatsApp or call 03342211901 with your order details and our team will assist you right away.',
+      'Sale Items Note: Exchanges during promotional sales are subject to available size stock.',
     ],
   },
 };
@@ -192,8 +196,11 @@ export const PRODUCTS: ProductItem[] = [
     category: 'Jackets & Sweater',
     season: 'Winter',
     departments: ['MEN'],
-    pricePkr: 5999,
-    priceFormatted: 'Rs. 5,999',
+    pricePkr: 4199,
+    priceFormatted: 'Rs. 4,199',
+    originalPricePkr: 5999,
+    originalPriceFormatted: 'Rs. 5,999',
+    discountLabel: '30% OFF',
     description:
       'Structured matte-black winter utility jacket featuring crisp utility pockets, clean collar tailoring, and a relaxed everyday drape built for cold-weather layering.',
     fabric: 'Heavyweight brushed cotton-twill outer with smooth interior lining',
@@ -218,8 +225,11 @@ export const PRODUCTS: ProductItem[] = [
     category: 'Bottoms',
     season: 'Winter',
     departments: ['MEN'],
-    pricePkr: 3999,
-    priceFormatted: 'Rs. 3,999',
+    pricePkr: 2799,
+    priceFormatted: 'Rs. 2,799',
+    originalPricePkr: 3999,
+    originalPriceFormatted: 'Rs. 3,999',
+    discountLabel: '30% OFF',
     description:
       'Crisp cream modern single-pleat Gurkha pants crafted with a structured high-rise waistband, brushed metal side-tab buckle detail, and a clean tapered straight leg.',
     fabric: 'Breathable structured cotton-twill blend with soft interior waistband finish',
@@ -235,6 +245,34 @@ export const PRODUCTS: ProductItem[] = [
       { label: 'Full Front', src: '/assets/products/ivory-pleated-trouser-1.jpg' },
       { label: 'Waistband Detail', src: '/assets/products/ivory-pleated-trouser-2.jpg' },
       { label: 'Back View', src: '/assets/products/ivory-pleated-trouser-3.jpg' },
+    ],
+  },
+  {
+    id: 'maroon-relaxed-fit-polo-shirt',
+    name: 'MAROON RELAXED FIT POLO SHIRT (MEN)',
+    category: 'Polos',
+    season: 'Summer',
+    departments: ['MEN'],
+    pricePkr: 2513,
+    priceFormatted: 'Rs. 2,513',
+    originalPricePkr: 3590,
+    originalPriceFormatted: 'Rs. 3,590',
+    discountLabel: '30% OFF',
+    description:
+      'Relaxed-fit deep maroon short-sleeve polo shirt featuring an open camp collar, tonal maroon buttons down the front placket, and a crisp clean drape.',
+    fabric: 'Breathable cotton blend with soft matte finish',
+    sizes: ['S', 'M', 'L', 'XL'],
+    soldOutSizes: [],
+    highlights: [
+      'Deep maroon breathable everyday fabric',
+      'Open camp collar with tonal maroon button-down placket',
+      'Relaxed everyday fit tailored to pair with cream trousers',
+    ],
+    images: [
+      { label: 'Front View', src: '/assets/aistudio/Maroon_Shirt_Studio_Portrait_afddb830.png' },
+      { label: 'Side Profile', src: '/assets/products/maroon-relaxed-fit-polo-2.jpg' },
+      { label: 'Collar Detail', src: '/assets/products/maroon-relaxed-fit-polo-3.jpg' },
+      { label: 'Back View', src: '/assets/products/maroon-relaxed-fit-polo-4.jpg' },
     ],
   },
 ];

@@ -192,10 +192,14 @@ export function Navbar({
 
   return (
     <>
-      {/* Top Announcement Bar (FITTED-style black top strip) */}
+      {/* Top Announcement Bar (Static centered bar) */}
       <div className="bg-[#111111] py-2 px-4 text-center">
-        <p className="font-sans tabular-nums text-[11px] sm:text-xs font-medium tracking-[0.14em] uppercase text-white">
-          Free Delivery over Rs. 5,000/-
+        <p className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-sans tabular-nums text-[11px] sm:text-xs font-medium tracking-[0.14em] uppercase text-white">
+          <span>Free Delivery over Rs. 5,000/-</span>
+          <span aria-hidden="true" className="text-white/40">
+            •
+          </span>
+          <span className="text-[#FDE68A] font-semibold">Year End Sale 30% OFF</span>
         </p>
       </div>
 

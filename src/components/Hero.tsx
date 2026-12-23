@@ -243,13 +243,25 @@ function DepartmentShowcaseRow({
                     onClick={() => onViewProduct(product)}
                     className="text-left block w-full"
                   >
-                    <h3 className="text-xs sm:text-sm font-normal text-[#111111] group-hover:underline underline-offset-4 leading-snug">
+                    <h3 className="font-sans text-xs sm:text-sm font-bold text-[#111111] group-hover:underline underline-offset-4 leading-snug">
                       {product.name}
                     </h3>
                   </button>
-                  <p className="font-sans tabular-nums text-xs sm:text-sm font-medium text-[#111111] mt-1">
-                    {product.priceFormatted}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2 mt-1 font-sans tabular-nums">
+                    {product.originalPriceFormatted && (
+                      <span className="text-xs text-[#888888] line-through">
+                        {product.originalPriceFormatted}
+                      </span>
+                    )}
+                    <span className="text-xs sm:text-sm font-medium text-[#111111]">
+                      {product.priceFormatted}
+                    </span>
+                    {product.discountLabel && (
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-red-700">
+                        {product.discountLabel}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <div className="pt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-sans tabular-nums text-[#666666]">

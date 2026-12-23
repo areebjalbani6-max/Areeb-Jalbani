@@ -8,7 +8,7 @@ interface FormErrors {
   message?: string;
 }
 
-const INQUIRY_TOPICS = ['Sizing & Fit Advice', 'Order Support', '15-Day Exchange', 'General Inquiry'];
+const INQUIRY_TOPICS = ['Sizing & Fit Advice', 'Order Support', '7-Day Exchange', 'General Inquiry'];
 
 interface ContactSectionProps {
   onBackHome?: () => void;
@@ -93,7 +93,7 @@ export function ContactSection({ onBackHome }: ContactSectionProps) {
               Need fit guidance or order support?
             </h2>
             <p className="text-base text-[#555555] leading-relaxed mb-8">
-              Reach our styling desk directly for garment measurements, Pakistan-wide delivery status, or 15-day exchange requests.
+              Reach our styling desk directly for garment measurements, Pakistan-wide delivery status, or 7-day exchange requests.
             </p>
 
             <div className="pt-6 border-t border-[#E5E5E5] space-y-3 text-sm">

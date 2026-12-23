@@ -298,13 +298,25 @@ export function ProductDetailPage({
               <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#7A6345]">
                 HMA CLOTHING
               </p>
-              <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#111111] leading-tight">
+              <h1 className="font-sans text-2xl sm:text-3xl font-bold text-[#111111] leading-tight tracking-tight">
                 {product.name}
               </h1>
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <p className="font-sans tabular-nums text-xl sm:text-2xl font-semibold text-[#111111]">
-                  {product.priceFormatted}
-                </p>
+                <div className="flex flex-wrap items-baseline gap-2.5 font-sans tabular-nums">
+                  {product.originalPriceFormatted && (
+                    <span className="text-base sm:text-lg text-[#888888] line-through">
+                      {product.originalPriceFormatted}
+                    </span>
+                  )}
+                  <p className="text-xl sm:text-2xl font-semibold text-[#111111]">
+                    {product.priceFormatted}
+                  </p>
+                  {product.discountLabel && (
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-red-700 bg-red-50 border border-red-200 px-2 py-0.5">
+                      {product.discountLabel}
+                    </span>
+                  )}
+                </div>
                 {isSelectedSizeSoldOut ? (
                   <span className="text-xs font-semibold uppercase tracking-wider text-red-600">
                     Sold Out
@@ -624,7 +636,7 @@ export function ProductDetailPage({
                   }
                   className="w-full py-3.5 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.14em] text-[#111111]"
                 >
-                  <span>Delivery &amp; 15-Day Exchange</span>
+                  <span>Delivery &amp; 7-Day Exchange</span>
                   <ChevronDown
                     className={`w-4 h-4 transition-transform ${
                       openAccordion === 'shipping' ? 'rotate-180' : ''
@@ -638,7 +650,7 @@ export function ProductDetailPage({
                       for Free Delivery.
                     </p>
                     <p>
-                      15-day exchange accepted on unworn pieces with tags attached. Support:{' '}
+                      Easy 7-day exchange accepted on unworn pieces with original tags attached. Support:{' '}
                       <span className="font-sans tabular-nums font-semibold text-[#111111]">
                         {HMA_CONTACT_NUMBER}
                       </span>
@@ -757,13 +769,25 @@ function RelatedProductsSection({
                       onClick={() => onSelectProduct(item)}
                       className="text-left block w-full"
                     >
-                      <h3 className="text-sm font-medium text-[#111111] group-hover:underline underline-offset-4 leading-snug">
+                      <h3 className="font-sans text-sm font-bold text-[#111111] group-hover:underline underline-offset-4 leading-snug">
                         {item.name}
                       </h3>
                     </button>
-                    <p className="font-sans tabular-nums text-sm font-semibold text-[#111111] mt-1">
-                      {item.priceFormatted}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-2 mt-1 font-sans tabular-nums">
+                      {item.originalPriceFormatted && (
+                        <span className="text-xs text-[#888888] line-through">
+                          {item.originalPriceFormatted}
+                        </span>
+                      )}
+                      <span className="text-sm font-semibold text-[#111111]">
+                        {item.priceFormatted}
+                      </span>
+                      {item.discountLabel && (
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-red-700">
+                          {item.discountLabel}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="pt-2 border-t border-[#EEEEEE] flex items-center justify-between text-[11px] font-sans tabular-nums text-[#555555]">

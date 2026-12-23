@@ -189,12 +189,24 @@ export function SearchModal({
                         <p className="text-[11px] uppercase tracking-[0.1em] text-[#7A6345]">
                           {product.season} · {product.category}
                         </p>
-                        <p className="text-sm font-medium text-[#111111] truncate">
+                        <p className="font-sans text-sm font-bold text-[#111111] truncate">
                           {product.name}
                         </p>
-                        <p className="font-sans tabular-nums text-xs font-semibold text-[#555555] mt-0.5">
-                          {product.priceFormatted}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2 mt-0.5 font-sans tabular-nums">
+                          {product.originalPriceFormatted && (
+                            <span className="text-[11px] text-[#888888] line-through">
+                              {product.originalPriceFormatted}
+                            </span>
+                          )}
+                          <span className="text-xs font-semibold text-[#111111]">
+                            {product.priceFormatted}
+                          </span>
+                          {product.discountLabel && (
+                            <span className="text-[10px] font-semibold uppercase text-red-700">
+                              {product.discountLabel}
+                            </span>
+                          )}
+                        </div>
                       </div>
 
                       <span className="text-xs font-semibold text-[#111111] shrink-0">
