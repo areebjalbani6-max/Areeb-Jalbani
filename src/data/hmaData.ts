@@ -303,5 +303,33 @@ export const PRODUCTS: ProductItem[] = [
       { label: 'Back View', src: '/assets/products/navy-deep-back.jpg' },
     ],
   },
+  {
+    id: 'women-brown-long-sleeve-polo',
+    name: 'BROWN LONG SLEEVE POLO (WOMEN)',
+    category: 'Polos',
+    season: 'Winter',
+    departments: ['WOMEN'],
+    pricePkr: 2793,
+    priceFormatted: 'Rs. 2,793',
+    originalPricePkr: 3990,
+    originalPriceFormatted: 'Rs. 3,990',
+    discountLabel: '30% OFF',
+    description:
+      'Relaxed deep chocolate-brown long-sleeve polo sweatshirt featuring a soft fold-over collar, 3-button front placket, dropped shoulders, ribbed cuffs, and subtle side slits for effortless everyday winter styling.',
+    fabric: 'Soft heavyweight brushed cotton fleece with smooth matte finish',
+    sizes: ['S', 'M', 'L', 'XL'],
+    soldOutSizes: [],
+    highlights: [
+      'Deep chocolate-brown smooth brushed cotton fleece',
+      'Relaxed dropped shoulders with 3-button collar placket',
+      'Ribbed sleeve cuffs and clean straight hem with side slits',
+    ],
+    images: [
+      { label: 'Front View', src: '/assets/products/women-brown-polo-1.jpg' },
+      { label: 'Side Profile', src: '/assets/products/women-brown-polo-2.jpg' },
+      { label: 'Collar Detail', src: '/assets/products/women-brown-polo-3.jpg' },
+      { label: 'Back View', src: '/assets/products/women-brown-polo-4.jpg' },
+    ],
+  },
 ];
 
